@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>Locality Investment Comparison</h2>
+<p>Compare real estate investment potential across major cities.</p>
+
+<table class="table table-bordered mt-4">
+<thead class="table-light">
+<tr>
+<th>City</th>
+<th>Average Price</th>
+<th>3-Year Growth</th>
+<th>Rental Yield</th>
+<th>Investment Score</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for city in cities %}
+
+<tr>
+<td>{{ city.name }}</td>
+<td>₹{{ "{:,.0f}".format(city.price) }}</td>
+<td>{{ city.growth }}%</td>
+<td>{{ city.yield }}%</td>
+<td><strong>{{ city.score }}/10</strong></td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+</table>
+
+<!-- Growth Chart -->
+<div class="mt-4">
+    <canvas id="growthChart" height="100"></canvas>
+</div>
+
+</div>
+
+<script>
+new Chart(document.getElementById('growthChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Bangalore', 'Pune', 'Hyderabad', 'Mumbai', 'Chennai'],
+        datasets: [{
+            label: '3 Year Growth',
+            data: [14.3, 11.6, 12.9, 9.8, 10.7]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top'
+            },
+            title: {
+                display: true,
+                text: 'City Growth Comparison'
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return value + '%';
+                    }
+                }
+            }
+        }
+    }
+});
+</script>
+
+{% endblock %}

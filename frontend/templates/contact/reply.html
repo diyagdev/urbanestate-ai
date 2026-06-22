@@ -1,0 +1,207 @@
+{% extends "layout.html" %}
+
+{% block title %}Reply to Contact - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-3">Reply to Contact Message</h1>
+                    <p class="lead text-muted">Respond to user inquiry and update status.</p>
+                </div>
+                <a href="{{ url_for('main.contact_list') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Messages
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Details -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Original Message</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>From:</strong> {{ contact.name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Email:</strong> <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Subject:</strong> {{ contact.subject }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Date:</strong> {{ contact.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                        </div>
+                    </div>
+                    <div class="border rounded p-3 bg-light">
+                        <strong>Message:</strong><br>
+                        {{ contact.message }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reply Form -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Your Reply</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <!-- Current Status -->
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="New" {% if contact.status == 'New' %}selected{% endif %}>New</option>
+                                <option value="In Progress" {% if contact.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                <option value="Resolved" {% if contact.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                            </select>
+                            <div class="form-text">Update the status of this contact message.</div>
+                        </div>
+
+                        <!-- Reply Message -->
+                        <div class="mb-4">
+                            <label for="reply" class="form-label">Reply Message</label>
+                            <textarea class="form-control" id="reply" name="reply" rows="8" placeholder="Type your response here...">{{ contact.reply or '' }}</textarea>
+                            <div class="form-text">This reply will be saved for your reference. You can also send it via email using the button below.</div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-2"></i>Save Reply
+                            </button>
+                            <a href="mailto:{{ contact.email }}?subject=Re: {{ contact.subject }}&body={{ contact.reply or 'Thank you for your inquiry. We will respond shortly.' }}" class="btn btn-outline-primary">
+                                <i class="fas fa-envelope me-2"></i>Send via Email
+                            </a>
+                            <a href="{{ url_for('main.contact_list') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="mailto:{{ contact.email }}" class="btn btn-outline-primary">
+                            <i class="fas fa-envelope me-2"></i>Email Contact
+                        </a>
+                        {% if contact.status != 'Resolved' %}
+                        <button type="button" class="btn btn-outline-success" onclick="markResolved()">
+                            <i class="fas fa-check me-2"></i>Mark as Resolved
+                        </button>
+                        {% endif %}
+                        <a href="{{ url_for('main.contact_list') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-list me-2"></i>View All Messages
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Response Templates -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Response Templates</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text small text-muted">Click to use a template:</p>
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="useTemplate('thank-you')">
+                            Thank You
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="useTemplate('follow-up')">
+                            Follow Up Required
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="useTemplate('resolved')">
+                            Issue Resolved
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="useTemplate('escalate')">
+                            Escalate to Team
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Response templates
+const templates = {
+    'thank-you': 'Thank you for contacting UrbanEstate AI. We have received your message and will get back to you shortly with a detailed response.',
+    'follow-up': 'Thank you for your inquiry. We need some additional information to better assist you. Our team will contact you soon for follow-up.',
+    'resolved': 'We have reviewed your inquiry and are happy to inform you that the issue has been resolved. Please let us know if you need any further assistance.',
+    'escalate': 'Thank you for reaching out. Your inquiry has been escalated to our specialized team and they will respond within 24 hours.'
+};
+
+function useTemplate(templateName) {
+    const replyTextarea = document.getElementById('reply');
+    replyTextarea.value = templates[templateName];
+}
+
+function markResolved() {
+    document.getElementById('status').value = 'Resolved';
+    document.querySelector('form').submit();
+}
+
+// Auto-save draft
+let autoSaveTimer;
+document.getElementById('reply').addEventListener('input', function() {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(function() {
+        // In a real application, you would save draft to localStorage or server
+        console.log('Draft auto-saved');
+    }, 2000);
+});
+</script>
+
+<style>
+.card {
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.btn {
+    border-radius: 6px;
+}
+
+.d-grid.gap-2 > * {
+    margin-bottom: 0.5rem;
+}
+
+.border {
+    border-color: #dee2e6 !important;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(0,0,0,.125);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "layoutImprove the Compare Properties page.
+
+Requirements:
+
+1. Replace placeholder icons with actual property images.
+
+2. Use the same image logic used in the property list page:
+
+If property.main_image exists
+→ display main image
+
+Else
+→ show default placeholder image
+
+3. Ensure images use the same card layout as the property list page:
+- large top image
+- property title
+- city
+- price
+- status badge
+
+4. Maintain the existing compare checkbox functionality.
+
+5. Do not modify backend logic.
+Only improve the frontend template..html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>Rental Yield Calculator</h2>
+
+<form method="POST">
+
+<div class="row">
+
+<div class="col-md-3">
+<label>Property Price</label>
+<input type="number" name="price" class="form-control" required>
+</div>
+
+<div class="col-md-3">
+<label>Monthly Rent</label>
+<input type="number" name="rent" class="form-control" required>
+</div>
+
+<div class="col-md-3">
+<label>Annual Expenses</label>
+<input type="number" name="expenses" class="form-control">
+</div>
+
+<div class="col-md-3">
+<button class="btn btn-primary mt-4">Calculate</button>
+</div>
+
+</div>
+
+</form>
+
+{% if result %}
+
+<div class="card mt-4 p-3">
+
+<h4>Results</h4>
+
+<p>Rental Yield: {{ result.yield }}%</p>
+<p>Annual Rental Income: ₹{{ result.annual_rent }}</p>
+<p>Net Annual Income: ₹{{ result.net_income }}</p>
+
+</div>
+
+{% endif %}
+
+</div>
+
+{% endblock %}

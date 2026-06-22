@@ -1,0 +1,170 @@
+{% extends "layout.html" %}
+
+{% block title %}Blog - UrbanEstate AI{% endblock %}
+
+{% block meta_description %}Read the latest insights on real estate investment, property buying guides, market trends, and home buying tips from UrbanEstate AI experts.{% endblock %}
+
+{% block content %}
+<section class="section-padding bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold mb-3">UrbanEstate AI Blog</h1>
+            <p class="lead text-muted">Expert insights on real estate investment, market trends, and property buying guides</p>
+        </div>
+        
+        <!-- Search and Filter -->
+        <div class="row mb-4">
+            <div class="col-lg-6">
+                <form method="GET" class="d-flex">
+                    <input class="form-control me-2" type="search" name="search" placeholder="Search articles..." value="{{ search }}">
+                    <button class="btn btn-primary" type="submit">Search</button>
+                </form>
+            </div>
+            <div class="col-lg-6">
+                <form method="GET" class="d-flex">
+                    <select class="form-select me-2" name="category" onchange="this.form.submit()">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category }}" {% if current_category == category %}selected{% endif %}>{{ category }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+        </div>
+        
+        <div class="row">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <!-- Featured Post -->
+                {% if featured_post %}
+                <div class="card border-0 shadow-lg mb-5 overflow-hidden featured-post">
+                    <div class="position-relative">
+                        <img src="{{ featured_post.featured_image or 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800' }}" class="card-img" alt="{{ featured_post.title }}" style="height: 400px; object-fit: cover;">
+                        <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-end">
+                            <div class="p-4 text-white">
+                                <span class="badge bg-warning text-dark mb-2">Featured</span>
+                                <h2 class="h2 mb-2">{{ featured_post.title }}</h2>
+                                <p class="mb-3 opacity-75">{{ featured_post.excerpt }}</p>
+                                <a href="{{ url_for('main.blog_detail', slug=featured_post.slug) }}" class="btn btn-warning btn-sm">Read Full Article →</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Blog Posts Grid -->
+                <div class="row g-4">
+                    {% for post in posts %}
+                    <div class="col-md-6">
+                        <div class="card shadow-sm hover-shadow h-100 border-0">
+                            <div class="position-relative">
+                                <img src="{{ post.featured_image or 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800' }}" class="card-img-top" alt="{{ post.title }}" style="height: 250px; object-fit: cover;">
+                                <div class="position-absolute top-3 start-3">
+                                    <span class="badge bg-primary text-white">{{ post.category }}</span>
+                                </div>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center text-muted small mb-3">
+                                    <span>{{ post.published_at.strftime('%B %d, %Y') if post.published_at else '' }}</span>
+                                    <span class="mx-2">•</span>
+                                    <span>{{ post.author_name }}</span>
+                                </div>
+                                <h5 class="card-title fw-bold mb-3">{{ post.title }}</h5>
+                                <p class="card-text text-muted mb-4">{{ post.excerpt }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <a href="{{ url_for('main.blog_detail', slug=post.slug) }}" class="btn btn-primary btn-sm">Read More →</a>
+                                    <div class="text-muted small">
+                                        <i class="fas fa-eye me-1"></i> {{ post.views_count }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if total_pages > 1 %}
+                <nav aria-label="Blog pagination" class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        {% if page > 1 %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('main.blog_listing', page=page-1, search=search, category=current_category) }}">Previous</a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for p in range(1, total_pages + 1) %}
+                        {% if p == page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ p }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('main.blog_listing', page=p, search=search, category=current_category) }}">{{ p }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+                        
+                        {% if page < total_pages %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('main.blog_listing', page=page+1, search=search, category=current_category) }}">Next</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Recent Posts -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="card-title fw-bold mb-4">Recent Posts</h5>
+                        {% for recent_post in recent_posts %}
+                        <div class="d-flex mb-3 pb-3 border-bottom">
+                            <img src="{{ recent_post.featured_image or 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800' }}" class="rounded me-3" alt="{{ recent_post.title }}" style="width: 60px; height: 60px; object-fit: cover;">
+                            <div>
+                                <h6 class="mb-1"><a href="{{ url_for('main.blog_detail', slug=recent_post.slug) }}" class="text-decoration-none text-dark">{{ recent_post.title }}</a></h6>
+                                <small class="text-muted">{{ recent_post.published_at.strftime('%b %d') if recent_post.published_at else '' }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Categories -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h5 class="card-title fw-bold mb-4">Categories</h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for category in categories %}
+                            <a href="{{ url_for('main.blog_listing', category=category) }}" class="badge bg-light text-dark text-decoration-none p-2">{{ category }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.hover-shadow {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 3rem rgba(0,0,0,.175)!important;
+}
+
+.featured-post {
+    transition: transform 0.3s ease;
+}
+
+.featured-post:hover {
+    transform: scale(1.02);
+}
+</style>
+{% endblock %}

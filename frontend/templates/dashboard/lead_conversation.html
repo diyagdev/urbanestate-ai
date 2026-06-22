@@ -1,0 +1,223 @@
+{% extends "layout.html" %}
+
+{% block title %}Lead Conversation - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Lead Conversation</h1>
+                <a href="{{ url_for('main.agent_dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lead Information -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Client Information</h6>
+                            <p class="mb-2"><strong>Name:</strong> {{ lead.name }}</p>
+                            <p class="mb-2"><strong>Email:</strong> {{ lead.email }}</p>
+                            <p class="mb-2"><strong>Phone:</strong> {{ lead.phone or 'Not provided' }}</p>
+                            <p class="mb-0"><strong>Status:</strong> 
+                                <span class="badge bg-{{ 
+                                    'warning' if lead.status == 'Pending' 
+                                    else 'info' if lead.status == 'Responded' 
+                                    else 'secondary' if lead.status == 'Closed'
+                                }}">
+                                    {{ lead.status }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Property Information</h6>
+                            <p class="mb-2"><strong>Property:</strong> 
+                                <a href="{{ url_for('main.property_detail', property_id=lead.property.id) }}">
+                                    {{ lead.property.title }}
+                                </a>
+                            </p>
+                            <p class="mb-2"><strong>Location:</strong> {{ lead.property.city }}, {{ lead.property.state }}</p>
+                            <p class="mb-2"><strong>Type:</strong> {{ lead.property.property_type }}</p>
+                            <p class="mb-0"><strong>Price:</strong> ₹{{ "{:,.0f}".format(lead.property.price or 0) }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conversation Timeline -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Conversation Timeline</h5>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        <div class="timeline">
+                            {% for message in messages %}
+                                {% if message.sender == 'client' %}
+                                    <!-- Client Message (from LeadInquiry or LeadMessage) -->
+                                    <div class="timeline-item client-message">
+                                        <div class="timeline-marker bg-warning">
+                                            <i class="fas fa-envelope"></i>
+                                        </div>
+                                        <div class="timeline-content">
+                                            <div class="message-header">
+                                                <strong>{{ lead.name }}</strong>
+                                                <small class="text-muted float-end">{{ message.created_at.strftime('%b %d, %Y %I:%M %p') }}</small>
+                                            </div>
+                                            <div class="message-body bg-light p-3 rounded">
+                                                {{ message.message }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <!-- Agent Message (from LeadMessage) -->
+                                    <div class="timeline-item agent-message">
+                                        <div class="timeline-marker bg-success">
+                                            <i class="fas fa-user-tie"></i>
+                                        </div>
+                                        <div class="timeline-content">
+                                            <div class="message-header">
+                                                <strong>Agent</strong>
+                                                <small class="text-muted float-end">{{ message.created_at.strftime('%b %d, %Y %I:%M %p') }}</small>
+                                            </div>
+                                            <div class="message-body bg-success bg-opacity-10 p-3 rounded">
+                                                {{ message.message }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                            <h5>No conversation yet</h5>
+                            <p class="text-muted">Start the conversation by replying to the client inquiry</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reply Form -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Send Reply</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('main.lead_reply', id=lead.id) }}">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <label for="message" class="form-label">Your Message *</label>
+                                    <textarea name="message" id="message" class="form-control" rows="4" 
+                                              placeholder="Type your response to the client..." required></textarea>
+                                    <div class="form-text">
+                                        <small class="text-muted">
+                                            <i class="fas fa-info-circle"></i> 
+                                            Be professional and helpful in your response. Include relevant property details and next steps.
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-paper-plane"></i> Send Reply
+                                </button>
+                                <a href="{{ url_for('main.agent_dashboard') }}" class="btn btn-outline-secondary ms-2">
+                                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 40px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -40px;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+}
+
+.timeline-content {
+    margin-left: 20px;
+}
+
+.message-header {
+    margin-bottom: 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.message-body {
+    line-height: 1.6;
+    word-wrap: break-word;
+}
+
+.client-message .timeline-marker {
+    background-color: #007bff;
+}
+
+.agent-message .timeline-marker {
+    background-color: #28a745;
+}
+
+.bg-opacity-10 {
+    background-color: rgba(40, 167, 69, 0.1);
+}
+
+.bg-info.bg-opacity-10 {
+    background-color: rgba(23, 162, 184, 0.1);
+}
+
+.card-header {
+    border-bottom: 2px solid #e9ecef;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+</style>
+{% endblock %}

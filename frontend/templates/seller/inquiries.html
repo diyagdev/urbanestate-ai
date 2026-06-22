@@ -1,0 +1,283 @@
+{% extends "layout.html" %}
+
+{% block title %}My Inquiries - Seller Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">My Inquiries</h1>
+                <div>
+                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ inquiries|length }}</h4>
+                            <p class="mb-0">Total Inquiries</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-envelope fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ inquiries|selectattr('status', 'Pending')|list|length }}</h4>
+                            <p class="mb-0">Pending</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clock fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ inquiries|selectattr('status', 'Responded')|list|length }}</h4>
+                            <p class="mb-0">Responded</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-reply fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ inquiries|selectattr('status', 'Closed')|list|length }}</h4>
+                            <p class="mb-0">Closed</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Filters</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="statusFilter">
+                                <option value="">All Status</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Responded">Responded</option>
+                                <option value="Closed">Closed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Property</label>
+                            <select class="form-select" id="propertyFilter">
+                                <option value="">All Properties</option>
+                                {% for property in my_properties %}
+                                <option value="{{ property.id }}">{{ property.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Date Range</label>
+                            <select class="form-select" id="dateFilter">
+                                <option value="">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inquiries Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Inquiry List</h5>
+                </div>
+                <div class="card-body">
+                    {% if inquiries %}
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="inquiriesTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Buyer</th>
+                                    <th>Property</th>
+                                    <th>Message</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inquiry in inquiries %}
+                                <tr data-status="{{ inquiry.status }}" data-property="{{ inquiry.property_id }}">
+                                    <td>{{ inquiry.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <strong>{{ inquiry.name }}</strong><br>
+                                        <small class="text-muted">{{ inquiry.email }}</small>
+                                    </td>
+                                    <td>
+                                        {% if inquiry.property %}
+                                        <a href="{{ url_for('main.property_detail', property_id=inquiry.property.id) }}">
+                                            {{ inquiry.property.title }}
+                                        </a>
+                                        {% else %}
+                                        <span class="text-muted">Property not found</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="message-preview">{{ inquiry.message[:100] }}{% if inquiry.message|length > 100 %}...{% endif %}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 
+                                            'warning' if inquiry.status == 'Pending' 
+                                            else 'info' if inquiry.status == 'Responded' 
+                                            else 'secondary' if inquiry.status == 'Closed'
+                                            else 'primary' 
+                                        }}">
+                                            {{ inquiry.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary btn-sm" onclick="viewInquiry({{ inquiry.id }})">
+                                                <i class="fas fa-eye"></i> View
+                                            </button>
+                                            {% if inquiry.status == 'Pending' %}
+                                            <button class="btn btn-outline-success btn-sm" onclick="respondInquiry({{ inquiry.id }})">
+                                                <i class="fas fa-reply"></i> Respond
+                                            </button>
+                                            {% endif %}
+                                            {% if inquiry.status != 'Closed' %}
+                                            <button class="btn btn-outline-secondary btn-sm" onclick="closeInquiry({{ inquiry.id }})">
+                                                <i class="fas fa-check"></i> Close
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-envelope fa-3x text-muted mb-3"></i>
+                        <h5>No inquiries received</h5>
+                        <p class="text-muted">Inquiries from interested buyers will appear here</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Filter functionality
+document.getElementById('statusFilter').addEventListener('change', filterInquiries);
+document.getElementById('propertyFilter').addEventListener('change', filterInquiries);
+document.getElementById('dateFilter').addEventListener('change', filterInquiries);
+
+function filterInquiries() {
+    const statusFilter = document.getElementById('statusFilter').value;
+    const propertyFilter = document.getElementById('propertyFilter').value;
+    const dateFilter = document.getElementById('dateFilter').value;
+    
+    const rows = document.querySelectorAll('#inquiriesTable tbody tr');
+    
+    rows.forEach(row => {
+        const status = row.dataset.status;
+        const propertyId = row.dataset.property;
+        const dateText = row.cells[0].textContent;
+        
+        let showRow = true;
+        
+        // Status filter
+        if (statusFilter && status !== statusFilter) {
+            showRow = false;
+        }
+        
+        // Property filter
+        if (propertyFilter && propertyId !== propertyFilter) {
+            showRow = false;
+        }
+        
+        // Date filter (simplified)
+        if (dateFilter) {
+            const inquiryDate = new Date(dateText);
+            const now = new Date();
+            
+            if (dateFilter === 'today') {
+                showRow = inquiryDate.toDateString() === now.toDateString();
+            } else if (dateFilter === 'week') {
+                const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                showRow = inquiryDate >= weekAgo;
+            } else if (dateFilter === 'month') {
+                const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                showRow = inquiryDate >= monthAgo;
+            }
+        }
+        
+        row.style.display = showRow ? '' : 'none';
+    });
+}
+
+// Action functions
+function viewInquiry(id) {
+    // Implementation for viewing inquiry details
+    console.log('View inquiry:', id);
+}
+
+function respondInquiry(id) {
+    // Implementation for responding to inquiry
+    console.log('Respond to inquiry:', id);
+}
+
+function closeInquiry(id) {
+    if (confirm('Are you sure you want to close this inquiry?')) {
+        // Implementation for closing inquiry
+        console.log('Close inquiry:', id);
+    }
+}
+</script>
+{% endblock %}

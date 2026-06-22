@@ -1,0 +1,145 @@
+{% extends "layout.html" %}
+
+{% block title %}Map Search - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="text-center">
+                <h1 class="h2 mb-3">Explore Properties on Map</h1>
+                <p class="lead text-muted">
+                    This interactive map allows buyers, investors and agents to explore available properties geographically. 
+                    Users can zoom into cities, analyze locality clusters and quickly access property details.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Container -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+                    <div id="map" style="height: 600px; width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Property Count -->
+    <div class="row mt-3">
+        <div class="col-12">
+            <div class="text-center">
+                <small class="text-muted">
+                    Showing <span class="badge bg-primary">{{ properties|length }}</span> properties on map
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" 
+      integrity="sha256-p4NxAoJBhIIN+hmK3YlQDZfLELTyD78a0qj1eF0=" 
+      crossorigin=""/>
+
+<!-- Leaflet JavaScript -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"
+        integrity="sha256-20nQCchB9coMqJirwZhVqDDXO9WBg4oUeB1vzWGdfjhLc2S2V+Ybt+a=" 
+        crossorigin=""></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize map centered on India
+    var map = L.map('map').setView([20.5937, 78.9629], 5);
+    
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18
+    }).addTo(map);
+    
+    // Property data
+    var properties = {{ properties|tojson }};
+    
+    // Custom icon for property markers
+    var propertyIcon = L.divIcon({
+        html: '<div style="background-color: #007bff; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px;">🏠</div>',
+        iconSize: [30, 30],
+        className: 'custom-div-icon'
+    });
+    
+    // Add markers for each property
+    properties.forEach(function(property) {
+        // Only add marker if coordinates are available
+        if (property.latitude && property.longitude) {
+            var marker = L.marker([property.latitude, property.longitude], { icon: propertyIcon })
+                .addTo(map);
+            
+            // Create popup content
+            var popupContent = `
+                <div style="min-width: 200px;">
+                    <h6 class="mb-2">${property.title}</h6>
+                    <p class="mb-1"><strong>City:</strong> ${property.city}</p>
+                    <p class="mb-2"><strong>Price:</strong> ₹${parseFloat(property.price || 0).toLocaleString('en-IN')}</p>
+                    <a href="/property/${property.id}" class="btn btn-primary btn-sm">View Details</a>
+                    <button class="btn btn-outline-primary btn-sm ms-2" onclick="addToCompare(${property.id})">Compare</button>
+                </div>
+            `;
+            
+            marker.bindPopup(popupContent);
+        }
+    });
+    
+    // If no properties have coordinates, show a message
+    var propertiesWithCoords = properties.filter(function(property) {
+        return property.latitude && property.longitude;
+    });
+    
+    if (propertiesWithCoords.length === 0) {
+        // Show message on map
+        L.popup()
+            .setLatLng([20.5937, 78.9629])
+            .setContent('<div class="text-center"><p>No properties with location data available.<br>Add coordinates to properties to see them on the map.</p></div>')
+            .openOn(map);
+    } else {
+        // Fit map to show all markers
+        var group = new L.featureGroup(propertiesWithCoords.map(function(property) {
+            return L.marker([property.latitude, property.longitude]);
+        }));
+        map.fitBounds(group.getBounds().pad(0.1));
+    }
+});
+</script>
+
+<style>
+.custom-div-icon {
+    background: transparent;
+    border: none;
+}
+
+.leaflet-popup-content-wrapper {
+    border-radius: 8px;
+}
+
+.leaflet-popup-content {
+    margin: 0;
+}
+
+.leaflet-popup-content h6 {
+    margin: 0 0 8px 0;
+    color: #007bff;
+}
+
+.leaflet-popup-content p {
+    margin: 4px 0;
+    font-size: 14px;
+}
+
+.leaflet-popup-content .btn {
+    margin-top: 8px;
+}
+</style>
+{% endblock %}

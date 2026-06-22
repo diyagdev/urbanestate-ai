@@ -1,0 +1,146 @@
+{% extends "layout.html" %}
+
+{% block title %}FAQ - UrbanEstate AI Platform{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold mb-4">Frequently Asked Questions</h1>
+            <p class="lead text-muted">Common questions about UrbanEstate AI platform</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="accordion" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingOne">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                What is UrbanEstate AI?
+                            </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                UrbanEstate AI is a comprehensive real estate advisory platform that uses artificial intelligence to help users make smarter property decisions. We provide tools for property exploration, investment analysis, interior design, and development planning.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                How do I get started?
+                            </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Simply click "Register" to create your free account. Once registered, you can access all features including property search, AI predictions, financial tools, and personalized dashboards based on your role (Buyer, Seller, Agent, or Investor).
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingThree">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                What features are available?
+                            </button>
+                        </h2>
+                        <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Our platform includes: Property Marketplace, Locality Intelligence, Facility Explorer, Finance Tools, AI Predictions, Analytics, Interior Advisor, Building Development, Reports System, Compare Engine, Map Search, and Favorites System. All modules work together seamlessly.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingFour">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour">
+                                Is the platform free to use?
+                            </button>
+                        </h2>
+                        <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes, basic access is free. You can browse properties, use our AI tools, and access most features without cost. Premium features may be introduced in the future for advanced analytics and reporting.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingFive">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive">
+                                How accurate are the AI predictions?
+                            </button>
+                        </h2>
+                        <div id="collapseFive" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Our AI predictions are based on extensive market data analysis and machine learning algorithms. While we strive for high accuracy, predictions should be used as guidance alongside your own research and professional advice.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingSix">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSix">
+                                Can I list my own properties?
+                            </button>
+                        </h2>
+                        <div id="collapseSix" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes! If you register as a Seller or Agent, you can list properties, manage inquiries, respond to leads, and track performance through your dedicated dashboard.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-5">
+                    <h4 class="mb-3">Still have questions?</h4>
+                    <p class="text-muted mb-4">Our support team is here to help you</p>
+                    <a href="{{ url_for('main.contact') }}" class="btn btn-primary">
+                        <i class="fas fa-envelope me-2"></i>Contact Support
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.accordion-item {
+    border: 1px solid #dee2e6;
+    margin-bottom: 1rem;
+    border-radius: 0.5rem;
+}
+
+.accordion-header {
+    margin: 0;
+}
+
+.accordion-button {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    font-size: 1rem;
+    text-align: left;
+    background-color: #6D4C41;
+    color: white;
+    border: none;
+    border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.accordion-button:not(.collapsed) {
+    border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.accordion-button:hover {
+    background-color: #5D4037;
+}
+
+.accordion-collapse {
+    border-top: 1px solid #dee2e6;
+}
+
+.accordion-body {
+    padding: 1rem 1.25rem;
+    color: #495057;
+}
+</style>
+{% endblock %}

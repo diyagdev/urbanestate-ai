@@ -1,0 +1,260 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>{{ locality.name }}</h2>
+
+<p>{{ locality.description }}</p>
+
+<div class="row mt-4">
+
+<div class="col-md-6">
+
+<h5>Average Price</h5>
+
+<p>₹{{ locality.avg_price }}</p>
+
+</div>
+
+<div class="col-md-6">
+
+<h5>Growth Rate</h5>
+
+<p>{{ locality.growth_rate }}%</p>
+
+</div>
+
+</div>
+
+<hr>
+
+<h4>Properties in this locality</h4>
+
+<div class="row">
+
+{% for property in properties %}
+
+<div class="col-md-4">
+
+<div class="card p-3">
+
+<h6>{{ property.title }}</h6>
+
+<p>₹{{ property.price or 0 }}</p>
+
+<a href="{{ url_for('main.property_detail', property_id=property.id) }}">
+View Property
+</a>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+<!-- SECTION 1 — Price Trend Analytics -->
+<div class="mt-5">
+<h4>Price Trend</h4>
+<div class="row">
+<div class="col-md-4">
+<div class="card p-3 text-center">
+<h6>Transport Score</h6>
+<h4>8.4</h4>
+</div>
+</div>
+<div class="col-md-4">
+<div class="card p-3 text-center">
+<h6>School Access</h6>
+<h4>8.7</h4>
+</div>
+</div>
+<div class="col-md-4">
+<div class="card p-3 text-center">
+<h6>Healthcare Access</h6>
+<h4>8.1</h4>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Nearby Facilities -->
+<div class="mt-5">
+<h4>Nearby Facilities</h4>
+<div class="row">
+<div class="col-md-6">
+<div class="card p-3">
+<h6>Schools</h6>
+<ul>
+<li>International Public School</li>
+<li>City Academy</li>
+<li>Green Valley School</li>
+</ul>
+</div>
+</div>
+<div class="col-md-6">
+<div class="card p-3">
+<h6>Hospitals</h6>
+<ul>
+<li>City Care Hospital</li>
+<li>Metro Health Center</li>
+<li>Prime Medical Institute</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Locality Intelligence -->
+<div class="card mt-4 p-4">
+
+<h4>Locality Intelligence</h4>
+
+<div class="row mt-3">
+
+<div class="col-md-4">
+
+<h3 class="text-primary">8.6 / 10</h3>
+
+<p>Investment Score</p>
+
+</div>
+
+<div class="col-md-4">
+
+<h3 class="text-success">14.3%</h3>
+
+<p>3-Year Price Growth</p>
+
+</div>
+
+<div class="col-md-4">
+
+<h3 class="text-info">3.8%</h3>
+
+<p>Rental Yield</p>
+
+</div>
+
+</div>
+
+<hr>
+
+<div class="row">
+
+<div class="col-md-6">
+
+<strong>Metro Connectivity</strong>
+
+<p>2.1 km</p>
+
+</div>
+
+<div class="col-md-6">
+
+<strong>Demand Score</strong>
+
+<p>High Buyer Interest</p>
+
+</div>
+
+</div>
+
+<hr>
+
+<div class="alert alert-info">
+
+<strong>Growth Analysis</strong>
+
+{{ locality.name }} is experiencing strong residential demand due to
+infrastructure development and proximity to employment hubs.
+
+</div>
+
+</div>
+
+<!-- SECTION 1 — Price Trend Analytics -->
+<div class="mt-5">
+<h4>Price Trend</h4>
+<div class="card p-3">
+<p>Average price growth over time in {{ locality.name }}</p>
+<canvas id="priceTrendChart" height="100"></canvas>
+</div>
+</div>
+
+<!-- SECTION 2 — Infrastructure Score -->
+<div class="mt-4">
+<h4>Infrastructure Score</h4>
+<div class="row">
+<div class="col-md-4">
+<div class="card p-3 text-center">
+<h6>Transport</h6>
+<h4>8.4</h4>
+</div>
+</div>
+<div class="col-md-4">
+<div class="card p-3 text-center">
+<h6>Schools</h6>
+<h4>8.7</h4>
+</div>
+</div>
+<div class="col-md-4">
+<div class="card p-3 text-center">
+<h6>Healthcare</h6>
+<h4>8.1</h4>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SECTION 3 — Nearby Facilities -->
+<div class="mt-5">
+<h4>Nearby Facilities</h4>
+<div class="row">
+<div class="col-md-6">
+<div class="card p-3">
+<h6>Schools</h6>
+<ul>
+<li>International Public School</li>
+<li>City Academy</li>
+<li>Green Valley School</li>
+</ul>
+</div>
+</div>
+<div class="col-md-6">
+<div class="card p-3">
+<h6>Hospitals</h6>
+<ul>
+<li>City Care Hospital</li>
+<li>Metro Health Center</li>
+<li>Prime Medical Institute</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SECTION 4 — Locality Map -->
+<div class="mt-5">
+<h4>Locality Map</h4>
+<div id="localityMap" style="height:400px;"></div>
+</div>
+
+</div>
+
+<!-- Leaflet Map Script -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+var map = L.map('localityMap').setView([20.5937, 78.9629], 5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+maxZoom: 19,
+}).addTo(map);
+</script>
+
+{% endblock %}

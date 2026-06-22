@@ -1,0 +1,258 @@
+{% extends "layout.html" %}
+
+{% block title %}Feedback List - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-3">User Feedback</h1>
+                    <p class="lead text-muted">Manage and review user feedback and ratings.</p>
+                </div>
+                <a href="{{ url_for('main.feedback_form') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-plus me-2"></i>Add New Feedback
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ feedback_list|length }}</h4>
+                            <p class="card-text">Total Feedback</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-comments fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ "%.1f"|format(((feedback_list|map(attribute='rating')|sum / feedback_list|length) if feedback_list else 0) or 0) }}</h4>
+                            <p class="card-text">Average Rating</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-star fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ feedback_list|selectattr('rating', 'greaterthan', 4)|list|length }}</h4>
+                            <p class="card-text">5-Star Reviews</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-trophy fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ feedback_list|selectattr('rating', 'lessthan', 3)|list|length }}</h4>
+                            <p class="card-text">Needs Attention</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-exclamation-triangle fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">All Feedback</h4>
+                </div>
+                <div class="card-body">
+                    {% if feedback_list %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Rating</th>
+                                    <th>Message</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fb in feedback_list %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                                {{ fb.name[0].upper() }}
+                                            </div>
+                                            <div>
+                                                <strong>{{ fb.name }}</strong>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a href="mailto:{{ fb.email }}" class="text-decoration-none">
+                                            {{ fb.email }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% for i in range(fb.rating) %}
+                                            <i class="fas fa-star text-warning"></i>
+                                            {% endfor %}
+                                            {% for i in range(5 - fb.rating) %}
+                                            <i class="far fa-star text-muted"></i>
+                                            {% endfor %}
+                                            <span class="ms-2 badge bg-{{ 'success' if fb.rating >= 4 else 'warning' if fb.rating >= 3 else 'danger' }}">
+                                                {{ fb.rating }}/5
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="message-preview" style="max-width: 300px;">
+                                            {{ fb.message[:100] }}{% if fb.message|length > 100 %}...{% endif %}
+                                        </div>
+                                        {% if fb.message|length > 100 %}
+                                        <button class="btn btn-sm btn-outline-secondary ms-2" onclick="toggleMessage({{ loop.index0 }})">
+                                            <i class="fas fa-expand"></i>
+                                        </button>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {{ fb.created_at.strftime('%b %d, %Y') }}
+                                            <br>
+                                            {{ fb.created_at.strftime('%I:%M %p') }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('main.feedback_delete', feedback_id=fb.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this feedback?')">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Feedback">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <tr id="fullMessage{{ loop.index0 }}" class="d-none">
+                                    <td colspan="6">
+                                        <div class="alert alert-light">
+                                            <strong>Full Message:</strong><br>
+                                            {{ fb.message }}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Feedback Yet</h4>
+                        <p class="text-muted">Users haven't submitted any feedback yet.</p>
+                        <a href="{{ url_for('main.feedback_form') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Submit Test Feedback
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleMessage(index) {
+    const messageRow = document.getElementById('fullMessage' + index);
+    messageRow.classList.toggle('d-none');
+}
+
+// Auto-refresh every 30 seconds to show new feedback
+setTimeout(function() {
+    location.reload();
+}, 30000);
+</script>
+
+<style>
+.rounded-circle {
+    border-radius: 50%;
+}
+
+.message-preview {
+    display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(0,0,0,.125);
+}
+
+.bg-primary {
+    background-color: #007bff !important;
+}
+
+.bg-success {
+    background-color: #28a745 !important;
+}
+
+.bg-warning {
+    background-color: #ffc107 !important;
+}
+
+.bg-info {
+    background-color: #17a2b8 !important;
+}
+
+.opacity-75 {
+    opacity: 0.75;
+}
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+}
+
+.d-none {
+    display: none !important;
+}
+
+.alert-light {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+}
+</style>
+{% endblock %}

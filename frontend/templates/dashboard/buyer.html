@@ -1,0 +1,854 @@
+{% extends "layout.html" %}
+
+{% block title %}Buyer Dashboard - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Buyer Dashboard</h1>
+                <span class="badge bg-primary">Buyer</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Hero Search Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-primary text-white border-0 shadow-lg">
+                <div class="card-body py-4">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <h2 class="mb-3">Welcome back, {{ user.name }}!</h2>
+                            <p class="lead mb-4">Find your perfect property powered by AI</p>
+                            
+                            <!-- Search Bar -->
+                            <div class="mb-3">
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-white text-primary">
+                                        <i class="fas fa-search"></i>
+                                    </span>
+                                    <input type="text" class="form-control" placeholder="Search by city, type, budget..." id="propertySearch">
+                                    <button class="btn btn-warning" type="button" onclick="searchProperties()">
+                                        <i class="fas fa-search"></i> Search
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Quick Filters -->
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <select class="form-select form-select-sm" id="budgetFilter">
+                                        <option value="">Budget</option>
+                                        <option value="0-2500000">Under ₹25L</option>
+                                        <option value="2500000-5000000">₹25L - ₹50L</option>
+                                        <option value="5000000-10000000">₹50L - ₹1Cr</option>
+                                        <option value="10000000+">Above ₹1Cr</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <select class="form-select form-select-sm" id="cityFilter">
+                                        <option value="">City</option>
+                                        <option value="Nagpur">Nagpur</option>
+                                        <option value="Pune">Pune</option>
+                                        <option value="Mumbai">Mumbai</option>
+                                        <option value="Delhi">Delhi</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <select class="form-select form-select-sm" id="typeFilter">
+                                        <option value="">Property Type</option>
+                                        <option value="Apartment">Apartment</option>
+                                        <option value="Villa">Villa</option>
+                                        <option value="Commercial">Commercial</option>
+                                        <option value="Plot">Plot</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 text-center">
+                            <i class="fas fa-home fa-5x opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP SECTION ADD - User Action Flow -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-primary d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-1">🚀 Ready to buy?</h6>
+                    <p class="mb-0">We found 3 great deals for you</p>
+                </div>
+                <a href="{{ url_for('main.properties') }}" class="btn btn-dark">Explore Now</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Action Cards (Browse, Saved, Inquiries, AI) -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <a href="{{ url_for('main.properties') }}" class="text-decoration-none">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-search fa-3x text-primary mb-3"></i>
+                        <h5>Browse Properties</h5>
+                        <p class="text-muted">Explore our extensive property listings</p>
+                        <span class="btn btn-primary">Browse Now</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <a href="{{ url_for('main.favorites') }}" class="text-decoration-none">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-heart fa-3x text-danger mb-3"></i>
+                        <h5>Saved Properties</h5>
+                        <p class="text-muted">View your favorite properties</p>
+                        <span class="btn btn-warning">View Favorites</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <a href="{{ url_for('main.buyer_inquiries') }}" class="text-decoration-none">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-envelope fa-3x text-warning mb-3"></i>
+                        <h5>My Inquiries</h5>
+                        <p class="text-muted">Track your property inquiries</p>
+                        <span class="btn btn-warning">View Inquiries</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <a href="#ai-recommendations" class="text-decoration-none">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-robot fa-3x text-info mb-3"></i>
+                        <h5>AI Recommendations</h5>
+                        <p class="text-muted">Get personalized property suggestions</p>
+                        <span class="btn btn-info">View AI Picks</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- 3. Stats Row -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h3 class="text-primary">₹{{ "{:,.0f}".format(avg_city_price or 0) }}</h3>
+                    <p class="text-muted mb-0">Avg Price in {{ preferred_city }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h3 class="text-success">{{ budget_match }}%</h3>
+                    <p class="text-muted mb-0">Budget Match</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h3 class="text-info">{{ activity_score }}</h3>
+                    <p class="text-muted mb-0">Activity Score</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h3 class="text-warning">{{ saved_viewed_ratio }}%</h3>
+                    <p class="text-muted mb-0">Saved vs Viewed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Actionable Insights Section -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card p-3 shadow-sm border-0">
+                <h6 class="text-warning mb-2">🔥 Best Deal Area</h6>
+                <p class="mb-0 fw-bold">{{ best_locality }}</p>
+                <small class="text-muted">Highest ROI potential</small>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card p-3 shadow-sm border-0">
+                <h6 class="text-info mb-2">📈 Trending Type</h6>
+                <p class="mb-0 fw-bold">{{ trending_type }}</p>
+                <small class="text-muted">Most in-demand</small>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card p-3 shadow-sm border-0">
+                <h6 class="text-success mb-2">💰 Avg ROI</h6>
+                <p class="mb-0 fw-bold">{{ avg_roi }}</p>
+                <small class="text-muted">Annual returns</small>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card p-3 shadow-sm border-0">
+                <h6 class="text-primary mb-2">⚡ Market Status</h6>
+                <p class="mb-0 fw-bold">{{ market_status }}</p>
+                <small class="text-muted">Current trend</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Recent Activity Timeline -->
+    <div class="row mb-4">
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-info text-white">
+                    <h5 class="mb-0">Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        {% if my_inquiries %}
+                        {% for inquiry in my_inquiries[:3] %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">{{ inquiry.property.title or 'Property Inquiry' }}</h6>
+                                <p class="text-muted small mb-1">{{ inquiry.created_at.strftime('%d %b %Y') if inquiry.created_at else '' }}</p>
+                                <p class="mb-0">{{ inquiry.message[:50] }}{% if inquiry.message|length > 50 %}...{% endif %}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p class="text-muted">No recent activity</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-success text-white">
+                    <h5 class="mb-0">AI Insights</h5>
+                </div>
+                <div class="card-body">
+                    {% if inquiries_count > 0 %}
+                    <div class="alert alert-success border-0 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-chart-line me-2"></i>
+                            <div>
+                                <strong>Active Explorer:</strong>
+                                <p class="mb-0 small">You are actively exploring {{ preferred_type }}s in {{ preferred_city }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if saved_properties_count > 0 %}
+                    <div class="alert alert-info border-0 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-heart me-2"></i>
+                            <div>
+                                <strong>Property Preferences:</strong>
+                                {% if avg_price < 4000000 %}
+                                <p class="mb-0 small">You prefer budget-friendly properties under ₹40L</p>
+                                {% elif avg_price < 8000000 %}
+                                <p class="mb-0 small">You prefer mid-range properties between ₹40L-₹80L</p>
+                                {% else %}
+                                <p class="mb-0 small">You prefer premium properties above ₹80L</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if saved_viewed_ratio > 50 %}
+                    <div class="alert alert-warning border-0 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-percentage me-2"></i>
+                            <div>
+                                <strong>High Engagement:</strong>
+                                <p class="mb-0 small">{{ saved_viewed_ratio }}% of viewed properties saved</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% elif saved_viewed_ratio > 20 %}
+                    <div class="alert alert-info border-0 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-user-check me-2"></i>
+                            <div>
+                                <strong>Good Engagement:</strong>
+                                <p class="mb-0 small">{{ saved_viewed_ratio }}% of viewed properties saved</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-secondary border-0 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            <div>
+                                <strong>Engagement Tip:</strong>
+                                <p class="mb-0 small">Consider saving more properties: currently {{ saved_viewed_ratio }}% saved</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="alert alert-primary border-0 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-brain me-2"></i>
+                            <div>
+                                <strong>Market Intelligence:</strong>
+                                <p class="mb-0 small">{{ preferred_type }}s in {{ preferred_city }} are trending this month</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-success border-0 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-chart-pie me-2"></i>
+                            <div>
+                                <strong>Budget Alignment:</strong>
+                                <p class="mb-0 small">Your budget matches {{ budget_match }}% of market rates</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔥 Featured Deals -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-warning text-white">
+                    <h5 class="mb-0">🔥 Featured Deals</h5>
+                </div>
+                <div class="card-body">
+                    {% if featured_properties %}
+                    <div class="row">
+                        {% for property in featured_properties %}
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card h-100 border-0 shadow-sm property-card featured-deal">
+                                {% if property.images %}
+                                <img src="{{ property.images[0].image_url }}" class="card-img-top" alt="{{ property.title }}" style="height: 200px; object-fit: cover;">
+                                {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <i class="fas fa-home fa-3x text-muted"></i>
+                                </div>
+                                {% endif %}
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ property.title }}</h6>
+                                    <p class="text-muted small mb-2">
+                                        <i class="fas fa-map-marker-alt"></i> {{ property.city or 'N/A' }}, {{ property.locality or 'N/A' }}
+                                    </p>
+                                    <h5 class="text-primary">₹{{ "{:,.0f}".format(property.price or 0) }}</h5>
+                                    <div class="mb-3">
+                                        <span class="badge bg-success">{{ property.deal_tag }}</span>
+                                        <span class="badge bg-danger">HOT DEAL</span>
+                                        <span class="badge bg-secondary">{{ property.property_type }}</span>
+                                        {% if property.bedrooms %}
+                                        <span class="badge bg-info">{{ property.bedrooms }} BHK</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="d-flex gap-2 mt-3">
+                                        <a href="{{ url_for('main.property_detail', property_id=property.id) }}" class="btn btn-sm btn-primary flex-fill">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="saveProperty('{{ property.id }}')">
+                                            <i class="fas fa-heart"></i> Save
+                                        </button>
+                                        <button class="btn btn-sm btn-warning" onclick="compareProperty('{{ property.id }}')">
+                                            <i class="fas fa-balance-scale"></i> Compare
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-fire fa-4x text-muted mb-3"></i>
+                        <h5>No featured deals available</h5>
+                        <p class="text-muted mb-4">Check back soon for hot property deals!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 💡 Recommended For You -->
+<div class="mt-4">
+    <h5 class="mb-3">💡 Recommended For You</h5>
+    
+    <div class="row">
+        {% for property in recommended_properties %}
+        <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+            <div class="card h-100 border-0 shadow-sm property-card">
+                {% if property.images %}
+                <img src="{{ property.images[0].image_url }}" class="card-img-top" alt="{{ property.title }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="fas fa-home fa-3x text-muted"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h6 class="card-title">{{ property.title }}</h6>
+                    <p class="text-muted small mb-2">
+                        <i class="fas fa-map-marker-alt"></i> {{ property.city or 'N/A' }}, {{ property.locality or 'N/A' }}
+                    </p>
+                    <h5 class="text-primary">₹{{ "{:,.0f}".format(property.price or 0) }}</h5>
+                    <div class="mb-3">
+                        <span class="badge bg-success">{{ property.deal_tag }}</span>
+                        <span class="badge bg-secondary">{{ property.property_type }}</span>
+                        {% if property.bedrooms %}
+                        <span class="badge bg-info">{{ property.bedrooms }} BHK</span>
+                        {% endif %}
+                        <div class="badge bg-success ms-2">
+                            Match: {{ property.match_score }}%
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <small class="text-muted">
+                            {% if property.is_good_deal %}
+                            <i class="fas fa-check-circle text-success"></i> Matches your budget
+                            {% endif %}
+                            {% if property.city == preferred_city %}
+                            <i class="fas fa-fire text-warning"></i> Popular in your city
+                            {% endif %}
+                            {% if property.match_score >= 85 %}
+                            <i class="fas fa-star text-primary"></i> High demand
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <a href="{{ url_for('main.property_detail', property_id=property.id) }}" class="btn btn-sm btn-primary flex-fill">
+                        <i class="fas fa-eye"></i> View
+                    </a>
+                    <button class="btn btn-sm btn-outline-danger" onclick="saveProperty('{{ property.id }}')">
+                        <i class="fas fa-heart"></i> Save
+                    </button>
+                    <button class="btn btn-sm btn-success" onclick="inquireProperty('{{ property.id }}')">
+                        <i class="fas fa-envelope"></i> Inquire
+                    </button>
+                    <button class="btn btn-sm btn-warning" onclick="compareProperty('{{ property.id }}')">
+                        <i class="fas fa-balance-scale"></i> Compare
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if not recommended_properties %}
+    <div class="text-center py-5">
+        <i class="fas fa-robot fa-4x text-muted mb-3"></i>
+        <h5>Start browsing to get AI recommendations</h5>
+        <p class="text-muted mb-4">Browse properties and make inquiries to unlock personalized AI-powered suggestions</p>
+        <a href="{{ url_for('main.properties') }}" class="btn btn-primary">
+            <i class="fas fa-search"></i> Browse Properties
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+    <!-- AI Analytics Charts -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Price Trends in {{ preferred_city }}</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="priceTrendsChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Property Type Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="propertyTypeChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Premium SaaS Styling */
+.hover-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.hover-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.property-card {
+    transition: all 0.3s ease;
+}
+
+.property-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+}
+
+.featured-deal {
+    border-left: 4px solid #ff6b6b;
+    position: relative;
+}
+
+.featured-deal::before {
+    content: "🔥";
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 1.2rem;
+    z-index: 10;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+
+.trending-card {
+    transition: transform 0.2s ease;
+}
+
+.trending-card:hover {
+    transform: scale(1.02);
+}
+
+/* Timeline Styling */
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, #007bff, #28a745);
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -25px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 3px solid #007bff;
+}
+
+/* Gradient Headers */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.bg-gradient-info {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}
+
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+/* Card Enhancements */
+.card {
+    border-radius: 12px;
+    transition: all 0.2s ease;
+}
+
+.card:hover {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+
+/* Button Enhancements */
+.btn {
+    transition: all 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Search Bar Styling */
+.input-group-lg .form-control {
+    border-radius: 8px 0 0 8px;
+    border: 2px solid #e9ecef;
+}
+
+.input-group-lg .btn {
+    border-radius: 0 8px 8px 0;
+}
+
+/* Alert Styling */
+.alert-info {
+    border-left: 4px solid #17a2b8;
+    background-color: rgba(23, 162, 184, 0.1);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .timeline::before {
+        left: 10px;
+    }
+    
+    .timeline-marker {
+        left: -20px;
+    }
+    
+    .timeline-content {
+        padding: 10px;
+    }
+}
+</style>
+
+<script>
+// AI Analytics Charts for Buyer Dashboard
+document.addEventListener("DOMContentLoaded", function () {
+    // Price Trends Chart
+    const priceCtx = document.getElementById('priceTrendsChart');
+    if (priceCtx) {
+        // Replace any direct variable usage with safe JSON (STEP 2: SAFE JSON)
+        const priceData = {{ price_trends|tojson|safe }};
+        const chartMonths = {{ months|tojson|safe }};
+        
+        new Chart(priceCtx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: chartMonths,
+                datasets: [{
+                    label: 'Average Price (₹Lakhs)',
+                    data: priceData,
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    // Property Type Distribution Chart
+    const typeCtx = document.getElementById('propertyTypeChart');
+    if (typeCtx) {
+        new Chart(typeCtx.getContext('2d'), {
+            type: 'pie',
+            data: {
+                labels: ['Apartment', 'Villa', 'Commercial', 'Plot'],
+                datasets: [{
+                    data: [45, 25, 20, 10],
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.8)',
+                        'rgba(54, 162, 235, 0.8)',
+                        'rgba(255, 206, 86, 0.8)',
+                        'rgba(75, 192, 192, 0.8)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+});
+
+// Property Management Functions
+function saveProperty(propertyId) {
+    // Placeholder for save property functionality
+    console.log('Saving property:', propertyId);
+    // In real implementation, this would call an API to save the property
+    alert('Property saved to favorites!');
+}
+
+function inquireProperty(propertyId) {
+    // Placeholder for inquiry functionality
+    console.log('Inquiring about property:', propertyId);
+    // In real implementation, this would open an inquiry modal or navigate to inquiry page
+    alert('Inquiry initiated for property: ' + propertyId);
+}
+
+function compareProperty(propertyId) {
+    // Placeholder for compare functionality
+    console.log('Comparing property:', propertyId);
+    // In real implementation, this would add property to comparison list
+    alert('Property added to comparison list!');
+}
+
+// Existing charts (keeping admin charts)
+// AI Analytics Charts
+document.addEventListener('DOMContentLoaded', function() {
+    // Price Trends Chart
+    const priceCtx = document.getElementById('priceTrendsChart').getContext('2d');
+    new Chart(priceCtx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+                label: 'Average Price (₹Lakhs)',
+                data: [45, 48, 52, 49, 55, 58],
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Property Type Distribution Chart
+    const typeCtx = document.getElementById('propertyTypeChart').getContext('2d');
+    new Chart(typeCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Apartment', 'Villa', 'Commercial', 'Plot'],
+            datasets: [{
+                data: [45, 25, 20, 10],
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.8)',
+                    'rgba(54, 162, 235, 0.8)',
+                    'rgba(255, 206, 86, 0.8)',
+                    'rgba(75, 192, 192, 0.8)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+});
+
+function searchProperties() {
+    const searchQuery = document.getElementById('propertySearch').value;
+    const budget = document.getElementById('budgetFilter').value;
+    const city = document.getElementById('cityFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    
+    // Build search URL with filters
+    let searchUrl = "{{ url_for('main.properties') }}?";
+    if (searchQuery) searchUrl += `search=${encodeURIComponent(searchQuery)}&`;
+    if (budget) searchUrl += `budget=${budget}&`;
+    if (city) searchUrl += `city=${city}&`;
+    if (type) searchUrl += `type=${type}`;
+    
+    window.location.href = searchUrl;
+}
+
+function saveProperty(propertyId) {
+    // Placeholder for save property functionality
+    console.log('Saving property:', propertyId);
+    // In real implementation, this would call an API to save the property
+    alert('Property saved to favorites!');
+}
+
+function inquireProperty(propertyId) {
+    // Redirect to property detail with inquiry modal
+    window.location.href = `{{ url_for('main.property_detail', property_id=0) }}`.replace('0', propertyId) + '#inquire';
+}
+
+// Auto-scroll to AI recommendations when clicking AI Recommendations card
+document.addEventListener('DOMContentLoaded', function() {
+    const aiCard = document.querySelector('a[href="#ai-recommendations"]');
+    if (aiCard) {
+        aiCard.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('ai-recommendations').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        });
+    }
+});
+
+// Add search on Enter key
+document.getElementById('propertySearch').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        searchProperties();
+    }
+});
+</script>
+
+{% endblock %}

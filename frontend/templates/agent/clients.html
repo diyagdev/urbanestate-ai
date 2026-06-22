@@ -1,0 +1,238 @@
+{% extends "layout.html" %}
+
+{% block title %}My Clients - Agent Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">My Clients</h1>
+                <div>
+                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ clients|length }}</h4>
+                            <p class="mb-0">Total Clients</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ clients|selectattr('status', 'Active')|list|length }}</h4>
+                            <p class="mb-0">Active</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-user-check fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ clients|selectattr('status', 'Pending')|list|length }}</h4>
+                            <p class="mb-0">Pending</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clock fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ clients|selectattr('status', 'Closed')|list|length }}</h4>
+                            <p class="mb-0">Closed</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clients Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Client List</h5>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary active" onclick="filterClients('all')">All</button>
+                        <button class="btn btn-outline-primary" onclick="filterClients('active')">Active</button>
+                        <button class="btn btn-outline-primary" onclick="filterClients('pending')">Pending</button>
+                        <button class="btn btn-outline-primary" onclick="filterClients('closed')">Closed</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if clients %}
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="clientsTable">
+                            <thead>
+                                <tr>
+                                    <th>Client</th>
+                                    <th>Contact</th>
+                                    <th>Properties</th>
+                                    <th>Total Inquiries</th>
+                                    <th>Status</th>
+                                    <th>Last Contact</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for client in clients %}
+                                <tr data-status="{{ client.status }}">
+                                    <td>
+                                        <strong>{{ client.name }}</strong><br>
+                                        <small class="text-muted">Client since {{ client.created_at.strftime('%b %Y') }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="contact-info">
+                                            <i class="fas fa-envelope text-muted"></i> {{ client.email }}<br>
+                                            {% if client.phone %}
+                                            <i class="fas fa-phone text-muted"></i> {{ client.phone }}
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if client.properties %}
+                                        <div class="properties-list">
+                                            {% for property in client.properties[:2] %}
+                                            <span class="badge bg-light text-dark me-1">{{ property.title[:15] }}{% if property.title|length > 15 %}...{% endif %}</span>
+                                            {% endfor %}
+                                            {% if client.properties|length > 2 %}
+                                            <span class="badge bg-secondary">+{{ client.properties|length - 2 }} more</span>
+                                            {% endif %}
+                                        </div>
+                                        {% else %}
+                                        <span class="text-muted">No properties</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ client.inquiry_count or 0 }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 
+                                            'success' if client.status == 'Active' 
+                                            else 'warning' if client.status == 'Pending'
+                                            else 'info' if client.status == 'Closed'
+                                            else 'secondary' 
+                                        }}">
+                                            {{ client.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if client.last_contact %}
+                                        <span class="text-muted">{{ client.last_contact|timeago }}</span>
+                                        {% else %}
+                                        <span class="text-muted">Never</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary btn-sm" onclick="viewClient({{ client.id }})">
+                                                <i class="fas fa-eye"></i> View
+                                            </button>
+                                            <button class="btn btn-outline-success btn-sm" onclick="contactClient({{ client.id }})">
+                                                <i class="fas fa-envelope"></i> Contact
+                                            </button>
+                                            {% if client.status != 'Closed' %}
+                                            <button class="btn btn-outline-secondary btn-sm" onclick="closeClient({{ client.id }})">
+                                                <i class="fas fa-check"></i> Close
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <h5>No clients yet</h5>
+                        <p class="text-muted">Clients will appear here when you work with inquiries</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Filter functionality
+function filterClients(status) {
+    const rows = document.querySelectorAll('#clientsTable tbody tr');
+    
+    rows.forEach(row => {
+        const rowStatus = row.dataset.status;
+        let showRow = true;
+        
+        if (status !== 'all' && rowStatus !== status) {
+            showRow = false;
+        }
+        
+        row.style.display = showRow ? '' : 'none';
+    });
+    
+    // Update button states
+    document.querySelectorAll('.btn-group button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+}
+
+// Action functions
+function viewClient(clientId) {
+    // Implementation for viewing client details
+    console.log('View client:', clientId);
+}
+
+function contactClient(clientId) {
+    // Implementation for contacting client
+    console.log('Contact client:', clientId);
+}
+
+function closeClient(clientId) {
+    if (confirm('Are you sure you want to close this client file?')) {
+        // Implementation for closing client file
+        console.log('Close client:', clientId);
+    }
+}
+</script>
+{% endblock %}

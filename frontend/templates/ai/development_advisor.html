@@ -1,0 +1,115 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2 class="mb-4">Building Development Advisor</h2>
+
+<div class="row">
+
+<div class="col-lg-6">
+
+<div class="card shadow-sm p-4">
+
+<form method="POST">
+
+<div class="mb-3">
+<label>Land Area (sqft)</label>
+<input name="land_area" class="form-control" required>
+</div>
+
+<div class="mb-3">
+<label>FSI / FAR</label>
+<input name="fsi" class="form-control" required>
+</div>
+
+<div class="mb-3">
+<label>Construction Cost per sqft</label>
+<input name="construction_cost" class="form-control" required>
+</div>
+
+<div class="mb-3">
+<label>Selling Price per sqft</label>
+<input name="selling_price" class="form-control" required>
+</div>
+
+<button class="btn btn-primary w-100">
+Analyze Development
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+<div class="col-lg-6">
+
+{% if result %}
+
+<div class="card shadow-sm p-4">
+
+<h5 class="mb-3">Development Analysis</h5>
+
+<p><strong>Total Buildable Area</strong><br>
+{{ result.total_build_area }} sqft
+</p>
+
+<p><strong>Estimated Floors</strong><br>
+{{ result.floors_possible }} floors
+</p>
+
+<p><strong>Estimated Units</strong><br>
+{{ result.estimated_units }} units
+</p>
+
+<p><strong>Construction Cost</strong><br>
+₹{{ "{:,}".format(result.construction_cost) }}
+</p>
+
+<p><strong>Total Sale Value</strong><br>
+₹{{ "{:,}".format(result.sale_value) }}
+</p>
+
+<p class="text-success">
+<strong>Profit</strong><br>
+₹{{ "{:,}".format(result.profit) }}
+</p>
+
+<p class="text-primary">
+<strong>ROI</strong><br>
+{{ result.roi }} %
+</p>
+
+<p class="text-warning">
+<strong>Risk Rating</strong><br>
+{{ result.risk_rating }}
+</p>
+
+<p class="text-info">
+<strong>Construction Timeline</strong><br>
+{{ result.construction_timeline }}
+</p>
+
+</div>
+
+<!-- PDF Buttons -->
+<div class="text-center mt-3">
+    <a href="/pdf/development?view=true" target="_blank" class="btn btn-outline-secondary">
+        <i class="fas fa-eye"></i> View Report
+    </a>
+    <a href="/pdf/development" class="btn btn-primary ms-2">
+        <i class="fas fa-file-pdf"></i> Download Report
+    </a>
+</div>
+
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

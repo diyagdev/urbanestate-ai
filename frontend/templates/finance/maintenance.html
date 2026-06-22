@@ -1,0 +1,254 @@
+{% extends "layout.html" %}
+
+{% block title %}Maintenance Cost Calculator - Finance Advisor - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/finance">Finance Advisor</a></li>
+                    <li class="breadcrumb-item active">Maintenance Cost</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Maintenance Cost Calculator</h1>
+                <span class="badge bg-secondary">Property Ownership Costs</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Maintenance Calculator Form -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools"></i> Calculate Maintenance Costs
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="maintenanceCalculator">
+                        <div class="mb-3">
+                            <label for="propertySize" class="form-label">Property Size (sqft)</label>
+                            <input type="number" class="form-control" id="propertySize" 
+                                   placeholder="1200" min="100" step="100">
+                        </div>
+                        <div class="mb-3">
+                            <label for="maintRate" class="form-label">Maintenance Rate (₹/sqft/month)</label>
+                            <input type="number" class="form-control" id="maintRate" 
+                                   placeholder="5" min="1" max="50" step="0.5">
+                            <small class="form-text text-muted">Typically ₹3-8 per sqft per month</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="propertyAge" class="form-label">Property Age (Years)</label>
+                            <input type="number" class="form-control" id="propertyAge" 
+                                   placeholder="5" min="0" max="50" step="1">
+                            <small class="form-text text-muted">Older properties may have higher maintenance</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="emergencyFund" class="form-label">Emergency Fund (%)</label>
+                            <input type="number" class="form-control" id="emergencyFund" 
+                                   placeholder="10" min="0" max="50" step="1">
+                            <small class="form-text text-muted">Monthly emergency maintenance fund</small>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-secondary" onclick="calculateMaintenance()">
+                                <i class="fas fa-calculator"></i> Calculate Costs
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Maintenance Results -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools"></i> Maintenance Cost Analysis
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="maintenanceResult" style="display: none;">
+                        <div class="alert alert-secondary">
+                            <h6 class="alert-heading">Monthly Maintenance</h6>
+                            <div class="h3 text-secondary">₹<span id="monthlyMaintenance">0</span></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Annual Maintenance</small>
+                            <div class="h6">₹<span id="annualMaintenance">0</span></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">5-Year Total Cost</small>
+                            <div class="h6 text-warning">₹<span id="fiveYearCost">0</span></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Emergency Fund (Monthly)</small>
+                            <div class="h6 text-info">₹<span id="emergencyFundAmount">0</span></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Total Monthly Outgo</small>
+                            <div class="h5 text-danger">₹<span id="totalMonthlyOutgo">0</span></div>
+                        </div>
+                    </div>
+                    <div id="maintenancePlaceholder" class="text-center text-muted">
+                        <i class="fas fa-tools fa-3x mb-3"></i>
+                        <p>Enter property details to calculate maintenance costs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Maintenance Chart -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto mb-4">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line"></i> Maintenance Cost Trend Chart
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="maintenanceChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculateMaintenance() {
+    const propertySize = parseFloat(document.getElementById('propertySize').value) || 0;
+    const maintRate = parseFloat(document.getElementById('maintRate').value) || 5;
+    const propertyAge = parseFloat(document.getElementById('propertyAge').value) || 0;
+    const emergencyFundPercent = parseFloat(document.getElementById('emergencyFund').value) || 10;
+
+    if (propertySize <= 0) {
+        alert('Please enter valid property size');
+        return;
+    }
+
+    // Calculate maintenance costs
+    let monthlyMaintenance = propertySize * maintRate;
+    
+    // Adjust for property age (older properties cost more)
+    if (propertyAge > 10) {
+        monthlyMaintenance *= 1.2; // 20% increase for properties older than 10 years
+    } else if (propertyAge > 20) {
+        monthlyMaintenance *= 1.4; // 40% increase for properties older than 20 years
+    }
+    
+    const annualMaintenance = monthlyMaintenance * 12;
+    const fiveYearCost = annualMaintenance * 5;
+    const emergencyFundAmount = monthlyMaintenance * (emergencyFundPercent / 100);
+    const totalMonthlyOutgo = monthlyMaintenance + emergencyFundAmount;
+
+    // Update results
+    document.getElementById('monthlyMaintenance').textContent = Math.round(monthlyMaintenance).toLocaleString();
+    document.getElementById('annualMaintenance').textContent = Math.round(annualMaintenance).toLocaleString();
+    document.getElementById('fiveYearCost').textContent = Math.round(fiveYearCost).toLocaleString();
+    document.getElementById('emergencyFundAmount').textContent = Math.round(emergencyFundAmount).toLocaleString();
+    document.getElementById('totalMonthlyOutgo').textContent = Math.round(totalMonthlyOutgo).toLocaleString();
+
+    // Show results, hide placeholder
+    document.getElementById('maintenanceResult').style.display = 'block';
+    document.getElementById('maintenancePlaceholder').style.display = 'none';
+
+    // Update chart
+    updateMaintenanceChart(monthlyMaintenance, annualMaintenance, emergencyFundAmount);
+}
+
+function updateMaintenanceChart(monthly, annual, emergency) {
+    const ctx = document.getElementById('maintenanceChart');
+    
+    if (window.maintenanceChartInstance) {
+        window.maintenanceChartInstance.destroy();
+    }
+
+    // Generate 5-year projection with inflation
+    const inflationRate = 0.06; // 6% annual inflation
+    const labels = ['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5'];
+    const maintenanceData = [];
+    const emergencyData = [];
+    const totalData = [];
+    
+    for (let i = 0; i < 5; i++) {
+        const inflatedMonthly = monthly * Math.pow(1 + inflationRate, i);
+        const inflatedEmergency = emergency * Math.pow(1 + inflationRate, i);
+        maintenanceData.push(inflatedMonthly * 12);
+        emergencyData.push(inflatedEmergency * 12);
+        totalData.push((inflatedMonthly + inflatedEmergency) * 12);
+    }
+
+    window.maintenanceChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Annual Maintenance',
+                    data: maintenanceData,
+                    borderColor: '#6c757d',
+                    backgroundColor: 'rgba(108, 117, 125, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.1
+                },
+                {
+                    label: 'Emergency Fund',
+                    data: emergencyData,
+                    borderColor: '#17a2b8',
+                    backgroundColor: 'rgba(23, 162, 184, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.1
+                },
+                {
+                    label: 'Total Annual Cost',
+                    data: totalData,
+                    borderColor: '#dc3545',
+                    backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                    borderWidth: 3,
+                    fill: false,
+                    tension: 0.1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top'
+                },
+                title: {
+                    display: true,
+                    text: '5-Year Maintenance Cost Projection (6% Annual Inflation)'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ₹' + Math.round(context.raw).toLocaleString();
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,318 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>Real Estate Analytics Dashboard</h2>
+
+<style>
+.analytics-description{
+    background:#f8f9fa;
+    padding:20px;
+    border-radius:10px;
+    font-size:15px;
+    line-height:1.6;
+}
+
+.row{
+    margin-bottom:40px;
+}
+</style>
+
+<div class="row align-items-center mb-5">
+
+    <div class="col-md-6">
+        <h5>Property Distribution by City</h5>
+        <canvas id="cityChart"></canvas>
+    </div>
+
+    <div class="col-md-6">
+        <div class="analytics-description">
+            <p>
+            This chart shows how properties are distributed across cities in the dataset.
+            Investors can quickly identify which cities have the highest supply and market activity.
+            A higher concentration often indicates stronger liquidity and demand.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div class="row align-items-center mb-5">
+
+    <div class="col-md-6">
+        <h5>BHK Distribution</h5>
+        <canvas id="bhkChart"></canvas>
+    </div>
+
+    <div class="col-md-6">
+        <div class="analytics-description">
+            <p>
+            This chart displays the distribution of properties by bedroom configuration (BHK).
+            Understanding BHK preferences helps investors identify the most in-demand property types.
+            2BHK and 3BHK configurations typically represent the highest demand from families and working professionals.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div class="row align-items-center mb-5">
+
+    <div class="col-md-6">
+        <h5>Locality Distribution</h5>
+        <canvas id="localityChart"></canvas>
+    </div>
+
+    <div class="col-md-6">
+        <div class="analytics-description">
+            <p>
+            This visualization shows property distribution across different localities.
+            Investors can identify emerging hotspots and established premium areas.
+            High property concentration in specific localities often indicates better infrastructure and amenities.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div class="row align-items-center mb-5">
+
+    <div class="col-md-6">
+        <h5>Price Trend</h5>
+        <canvas id="priceChart"></canvas>
+    </div>
+
+    <div class="col-md-6">
+        <div class="analytics-description">
+            <p>
+            This line chart displays price variations across individual properties.
+            Investors can identify price ranges and outliers in the market.
+            Understanding price distribution helps in setting realistic investment budgets and identifying undervalued properties.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div class="row align-items-center mb-5">
+
+    <div class="col-md-6">
+        <h5>Property Type Distribution</h5>
+        <canvas id="typeChart"></canvas>
+    </div>
+
+    <div class="col-md-6">
+        <div class="analytics-description">
+            <p>
+            This chart shows the breakdown of property types in the market.
+            Investors can understand market composition and identify niche opportunities.
+            Different property types cater to different demographics and have varying rental yields and appreciation potential.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div class="row align-items-center mb-5">
+
+    <div class="col-md-6">
+        <h5>Investment Risk Analysis</h5>
+        <canvas id="riskChart"></canvas>
+    </div>
+
+    <div class="col-md-6">
+        <div class="analytics-description">
+            <p>
+            This chart displays investment risk scores for individual properties.
+            Lower prices typically indicate higher risk scores, while premium properties show lower risk.
+            Investors can balance their portfolio by mixing different risk levels based on their risk appetite.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div class="row align-items-center mb-5">
+
+    <div class="col-md-6">
+        <h5>Average Property Price by City</h5>
+        <canvas id="avgCityPriceChart"></canvas>
+    </div>
+
+    <div class="col-md-6">
+        <div class="analytics-description">
+            <p>
+            This bar chart shows average property prices across different cities.
+            Investors can compare affordability and identify premium vs budget markets.
+            Cities with lower average prices may offer higher growth potential, while premium cities provide stability.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div class="row align-items-center mb-5">
+
+    <div class="col-md-6">
+        <h5>Top Investment Localities</h5>
+        <canvas id="localityScoreChart"></canvas>
+    </div>
+
+    <div class="col-md-6">
+        <div class="analytics-description">
+            <p>
+            This chart ranks localities by their investment scores based on total property values.
+            Higher scores indicate areas with significant real estate activity and value.
+            Investors can focus on top-scoring localities for potentially better returns and infrastructure development.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div class="row align-items-center mb-5">
+
+    <div class="col-md-6">
+        <h5>Rental Yield by City</h5>
+        <canvas id="yieldChart"></canvas>
+    </div>
+
+    <div class="col-md-6">
+        <div class="analytics-description">
+            <p>
+            This line chart displays estimated rental yields across different cities.
+            Higher rental yields indicate better cash flow potential for rental investments.
+            Investors seeking regular income should focus on cities with higher yield percentages for better ROI.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+
+<script>
+
+const cityData = {{ city_data | tojson }};
+const bhkData = {{ bhk_data | tojson }};
+const localityData = {{ locality_data | tojson }};
+const priceData = {{ price_data | tojson }};
+
+
+new Chart(document.getElementById("cityChart"), {
+type: "pie",
+data: {
+labels: Object.keys(cityData),
+datasets: [{
+data: Object.values(cityData)
+}]
+}
+});
+
+
+new Chart(document.getElementById("bhkChart"), {
+type: "bar",
+data: {
+labels: Object.keys(bhkData),
+datasets: [{
+label: "BHK Distribution",
+data: Object.values(bhkData)
+}]
+}
+});
+
+
+new Chart(document.getElementById("localityChart"), {
+type: "doughnut",
+data: {
+labels: Object.keys(localityData),
+datasets: [{
+data: Object.values(localityData)
+}]
+}
+});
+
+
+new Chart(document.getElementById("priceChart"), {
+type: "line",
+data: {
+labels: priceData.map((_,i)=>"Property "+(i+1)),
+datasets: [{
+label: "Price Trend",
+data: priceData
+}]
+}
+});
+
+const typeData = {{ type_data | tojson }};
+const riskData = {{ risk_data | tojson }};
+
+new Chart(document.getElementById("typeChart"), {
+type: "bar",
+data: {
+labels: Object.keys(typeData),
+datasets: [{
+label: "Property Types",
+data: Object.values(typeData)
+}]
+}
+});
+
+new Chart(document.getElementById("riskChart"), {
+type: "line",
+data: {
+labels: riskData.map((_,i)=>"Property "+(i+1)),
+datasets: [{
+label: "Investment Risk Score",
+data: riskData,
+borderColor:"#e74c3c",
+fill:false
+}]
+}
+});
+
+const avgCityPrices = {{ city_price_data | tojson }};
+const localityScores = {{ locality_score_data | tojson }};
+const rentalYield = {{ rental_yield_data | tojson }};
+
+new Chart(document.getElementById("avgCityPriceChart"), {
+type:"bar",
+data:{
+labels:Object.keys(avgCityPrices),
+datasets:[{
+label:"Average Price",
+data:Object.values(avgCityPrices)
+}]
+}
+});
+
+new Chart(document.getElementById("localityScoreChart"), {
+type:"bar",
+data:{
+labels:Object.keys(localityScores),
+datasets:[{
+label:"Investment Score",
+data:Object.values(localityScores)
+}]
+}
+});
+
+new Chart(document.getElementById("yieldChart"), {
+type:"line",
+data:{
+labels:Object.keys(rentalYield),
+datasets:[{
+label:"Rental Yield",
+data:Object.values(rentalYield),
+borderColor:"#27ae60",
+fill:false
+}]
+}
+});
+
+</script>
+
+</div>
+
+{% endblock %}

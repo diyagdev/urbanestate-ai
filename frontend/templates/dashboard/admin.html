@@ -1,0 +1,636 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin Dashboard - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Admin Dashboard</h1>
+                <span class="badge bg-danger">Administrator</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ total_users }}</h4>
+                            <p class="mb-0">Total Users</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ total_properties }}</h4>
+                            <p class="mb-0">Properties</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-home fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ total_inquiries }}</h4>
+                            <p class="mb-0">Inquiries</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-envelope fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">AI</h4>
+                            <p class="mb-0">Analytics</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-chart-line fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="{{ url_for('main.admin_users') }}" class="btn btn-danger btn-lg w-100">
+                                <i class="fas fa-users mb-2"></i><br>
+                                Manage Users
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="{{ url_for('main.admin_properties') }}" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-home mb-2"></i><br>
+                                Manage Properties
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="{{ url_for('main.admin_inquiries') }}" class="btn btn-warning btn-lg w-100">
+                                <i class="fas fa-envelope mb-2"></i><br>
+                                Manage Inquiries
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="/reports" class="btn btn-info btn-lg w-100">
+                                <i class="fas fa-file-alt mb-2"></i><br>
+                                Reports
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Platform Overview -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h5 class="mb-0">Platform Overview - Last 7 Days</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <canvas id="usersChart"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <canvas id="propertiesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <canvas id="inquiriesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Health -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-success text-white">
+                    <h5 class="mb-0">System Health</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body text-center">
+                                    <h3 class="text-primary">{{ active_listings }}</h3>
+                                    <p class="text-muted mb-0">Active Listings</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body text-center">
+                                    <h3 class="text-warning">{{ pending_deals }}</h3>
+                                    <p class="text-muted mb-0">Pending Deals</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body text-center">
+                                    <h3 class="text-success">{{ closed_deals }}</h3>
+                                    <p class="text-muted mb-0">Closed Deals</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body text-center">
+                                    <h3 class="text-info">{{ conversion_rate }}%</h3>
+                                    <p class="text-muted mb-0">Conversion Rate</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Statistics Card -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h4>{{ feedback_count }}</h4>
+                    <p>Feedback</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h4>{{ contact_count }}</h4>
+                    <p>Contact Messages</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Users -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Users</h5>
+                    <a href="{{ url_for('main.admin_users') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_users %}
+                    <div class="list-group list-group-flush">
+                        {% for user in recent_users[:5] %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ user.name }}</h6>
+                                    <p class="mb-1 text-muted small">{{ user.email }}</p>
+                                    <span class="badge bg-secondary">{{ user.role }}</span>
+                                </div>
+                                <small class="text-muted">{{ user.created_at.strftime('%m/%d') }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">No recent users</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Properties -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Properties</h5>
+                    <a href="{{ url_for('main.admin_properties') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_properties %}
+                    <div class="list-group list-group-flush">
+                        {% for property in recent_properties[:5] %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ property.title }}</h6>
+                                    <p class="mb-1 text-muted small">{{ property.city }}</p>
+                                    <div class="d-flex gap-2">
+                                        <span class="badge bg-{{ 'success' if property.status == 'Available' else 'secondary' }}">{{ property.status }}</span>
+                                        <span class="badge bg-primary">{{ property.property_type }}</span>
+                                        <span class="badge bg-info">₹{{ "{:,.0f}".format(property.price) }}</span>
+                                    </div>
+                                </div>
+                                <small class="text-muted">{{ property.created_at.strftime('%m/%d') }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">No recent properties</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Feedback -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Feedback</h5>
+                    <a href="{{ url_for('main.feedback_list') }}" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_feedback %}
+                    {% for fb in recent_feedback %}
+                    <div class="mb-3 {% if not loop.last %}border-bottom pb-2{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ fb.name }}</strong>
+                                <span class="text-warning ms-2">
+                                    {% for i in range(fb.rating) %}⭐{% endfor %}
+                                    {% for i in range(5 - fb.rating) %}☆{% endfor %}
+                                    {{ fb.rating }}/5
+                                </span>
+                                <p class="mb-1 mt-1">{{ fb.message[:100] }}{% if fb.message|length > 100 %}...{% endif %}</p>
+                                <small class="text-muted">{{ fb.created_at.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p class="text-muted text-center">No feedback yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Contacts -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Contacts</h5>
+                    <a href="{{ url_for('main.contact_list') }}" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_contacts %}
+                    {% for c in recent_contacts %}
+                    <div class="mb-3 {% if not loop.last %}border-bottom pb-2{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center mb-1">
+                                    <strong>{{ c.name }}</strong>
+                                    {% if c.status == 'New' %}
+                                    <span class="badge bg-danger ms-2">New</span>
+                                    {% elif c.status == 'In Progress' %}
+                                    <span class="badge bg-warning ms-2">In Progress</span>
+                                    {% else %}
+                                    <span class="badge bg-success ms-2">Resolved</span>
+                                    {% endif %}
+                                </div>
+                                <a href="mailto:{{ c.email }}" class="text-primary small">{{ c.email }}</a>
+                                <p class="mb-1 fw-bold">{{ c.subject }}</p>
+                                <p class="mb-1">{{ c.message[:80] }}{% if c.message|length > 80 %}...{% endif %}</p>
+                                {% if c.reply %}
+                                <div class="bg-light p-2 rounded mb-1">
+                                    <small class="text-muted">Reply:</small>
+                                    <p class="mb-0 small">{{ c.reply[:60] }}{% if c.reply|length > 60 %}...{% endif %}</p>
+                                </div>
+                                {% endif %}
+                                <small class="text-muted">{{ c.created_at.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p class="text-muted text-center">No contact messages yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('main.admin_users') }}" class="btn btn-outline-primary">
+                                    <i class="fas fa-users"></i> Manage Users
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('main.admin_properties') }}" class="btn btn-outline-success">
+                                    <i class="fas fa-home"></i> Manage Properties
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('main.admin_inquiries') }}" class="btn btn-outline-warning">
+                                    <i class="fas fa-envelope"></i> Manage Inquiries
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="d-grid">
+                                <a href="{{ url_for('main.contact_list') }}" class="btn btn-outline-info">
+                                    <i class="fas fa-envelope"></i> View Contacts
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Insights Panel -->
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-info text-white">
+                    <h5 class="mb-0">AI Insights</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-chart-line text-success me-2"></i>
+                            <div>
+                                <h6 class="mb-0">User Growth</h6>
+                                <p class="text-muted small mb-0">Increased by {{ user_counts[-1] - user_counts[0] if user_counts[-1] > user_counts[0] else 0 }} users this week</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                            <div>
+                                <h6 class="mb-0">Top City</h6>
+                                <p class="text-muted small mb-0">Nagpur leading in property listings</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-home text-warning me-2"></i>
+                            <div>
+                                <h6 class="mb-0">High Demand</h6>
+                                <p class="text-muted small mb-0">2BHK segment most popular</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-percentage text-info me-2"></i>
+                            <div>
+                                <h6 class="mb-0">Conversion Rate</h6>
+                                <p class="text-muted small mb-0">{{ conversion_rate }}% average conversion</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <!-- Additional analytics space -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-warning text-white">
+                    <h5 class="mb-0">Performance Metrics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <h6>Investment Rating</h6>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar bg-success" style="width: {{ analytics.investment_rating * 20 }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ analytics.investment_rating }}/5.0</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <h6>Rental Yield</h6>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar bg-info" style="width: {{ analytics.rental_yield * 10 }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ analytics.rental_yield }}% annual yield</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <h6>Growth Score</h6>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar bg-warning" style="width: {{ analytics.growth * 10 }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ analytics.growth }}/10.0 growth potential</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <h6>Platform Health</h6>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar bg-primary" style="width: 85%"></div>
+                                </div>
+                                <small class="text-muted">85% optimal performance</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const labels = {{ chart_labels|tojson }};
+
+// Users Growth Chart
+new Chart(document.getElementById("usersChart"), {
+    type: "line",
+    data: {
+        labels: labels,
+        datasets: [{
+            label: "Users Growth",
+            data: {{ user_counts|tojson }},
+            borderColor: 'rgb(75, 192, 192)',
+            backgroundColor: 'rgba(75, 192, 192, 0.1)',
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top',
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Properties Added Chart
+new Chart(document.getElementById("propertiesChart"), {
+    type: "bar",
+    data: {
+        labels: labels,
+        datasets: [{
+            label: "Properties Added",
+            data: {{ property_counts|tojson }},
+            backgroundColor: 'rgba(54, 162, 235, 0.8)',
+            borderColor: 'rgb(54, 162, 235)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top',
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Inquiries Trend Chart
+new Chart(document.getElementById("inquiriesChart"), {
+    type: "line",
+    data: {
+        labels: labels,
+        datasets: [{
+            label: "Inquiries Trend",
+            data: {{ inquiry_counts|tojson }},
+            borderColor: 'rgb(255, 99, 132)',
+            backgroundColor: 'rgba(255, 99, 132, 0.1)',
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top',
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+
+<style>
+.card {
+    border-radius: 12px;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.bg-gradient-success {
+    background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+}
+
+.bg-gradient-info {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}
+
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+    border-bottom: none;
+}
+
+.progress {
+    border-radius: 10px;
+}
+
+.progress-bar {
+    border-radius: 10px;
+}
+</style>
+{% endblock %}

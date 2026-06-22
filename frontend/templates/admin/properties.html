@@ -1,0 +1,405 @@
+{% extends "layout.html" %}
+
+{% block title %}Manage Properties - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3">Manage Properties</h1>
+                    <p class="text-muted">Review and manage all property listings</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('main.admin_dashboard') }}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                    <!-- Export disabled - route does not exist yet -->
+                    <!-- <button class="btn btn-primary" onclick="exportProperties()">
+                        <i class="fas fa-download"></i> Export
+                    </button> -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ properties.total }}</h4>
+                            <p class="mb-0">Total Properties</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-home fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ properties.items|selectattr('status', 'equalto', 'Available')|list|length }}</h4>
+                            <p class="mb-0">Available</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ properties.items|selectattr('status', 'equalto', 'Pending')|list|length }}</h4>
+                            <p class="mb-0">Pending</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clock fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ properties.items|selectattr('status', 'equalto', 'Sold')|list|length }}</h4>
+                            <p class="mb-0">Sold</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-dollar-sign fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Properties Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">All Properties</h5>
+                    <form method="GET" class="d-flex gap-2">
+                        <div class="input-group" style="width: 300px;">
+                            <input type="text" class="form-control" name="search" placeholder="Search properties..." value="{{ current_search or '' }}">
+                            <button class="btn btn-outline-secondary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <select class="form-select" style="width: 150px;" name="status">
+                            <option value="">All Status</option>
+                            <option value="Available" {{ 'selected' if current_status == 'Available' }}>Available</option>
+                            <option value="Pending" {{ 'selected' if current_status == 'Pending' }}>Pending</option>
+                            <option value="Sold" {{ 'selected' if current_status == 'Sold' }}>Sold</option>
+                            <option value="Rented" {{ 'selected' if current_status == 'Rented' }}>Rented</option>
+                        </select>
+                        <select class="form-select" style="width: 150px;" name="type">
+                            <option value="">All Types</option>
+                            <option value="House" {{ 'selected' if current_type == 'House' }}>House</option>
+                            <option value="Apartment" {{ 'selected' if current_type == 'Apartment' }}>Apartment</option>
+                            <option value="Villa" {{ 'selected' if current_type == 'Villa' }}>Villa</option>
+                            <option value="Condo" {{ 'selected' if current_type == 'Condo' }}>Condo</option>
+                            <option value="Land">Land</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        {% if current_status or current_type or current_search %}
+                        <a href="{{ url_for('main.admin_properties') }}" class="btn btn-outline-secondary">Clear</a>
+                        {% endif %}
+                    </form>
+                </div>
+                <div class="card-body">
+                    {% if properties.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="propertiesTable">
+                            <thead>
+                                <tr>
+                                    <th>Property Title</th>
+                                    <th>City</th>
+                                    <th>Price</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Owner</th>
+                                    <th>Listed Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for property in properties.items %}
+                                <tr data-title="{{ property.title.lower() }}" 
+                                    data-city="{{ property.city.lower() }}" 
+                                    data-status="{{ property.status }}" 
+                                    data-type="{{ property.property_type }}">
+                                    <td>
+                                        <div class="d-flex align-items-start">
+                                            {% if property.main_image %}
+                                            <img src="{{ url_for('static', filename='images/properties/' + property.main_image) }}" 
+                                                 class="rounded me-2" style="width: 60px; height: 60px; object-fit: cover;" alt="{{ property.title }}">
+                                            {% else %}
+                                            <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=60&h=60&fit=crop&crop=entropy&auto=format" 
+                                                 class="rounded me-2" style="width: 60px; height: 60px; object-fit: cover;" alt="{{ property.title }}">
+                                            {% endif %}
+                                            <div>
+                                                <strong>{{ property.title }}</strong><br>
+                                                <small class="text-muted">{{ property.locality or property.city }}</small>
+                                                {% if property.bhk %}
+                                                <br><small class="text-muted">{{ property.bhk }} BHK • {{ property.area_sqft }} sqft</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ property.city }}</td>
+                                    <td>
+                                        <strong class="text-primary">₹{{ "{:,.0f}".format(property.price) }}</strong>
+                                        {% if property.price_per_sqft %}
+                                        <br><small class="text-muted">₹{{ "{:,.0f}".format(property.price_per_sqft) }}/sqft</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">{{ property.property_type }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 
+                                            'success' if property.status == 'Available'
+                                            else 'warning' if property.status == 'Pending'
+                                            else 'info' if property.status == 'Sold'
+                                            else 'secondary' if property.status == 'Rented'
+                                            else 'secondary'
+                                        }}">
+                                            {{ property.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>{{ property.owner.name if property.owner else 'Unknown' }}</strong><br>
+                                            <small class="text-muted">{{ property.owner.role if property.owner else 'N/A' }}</small>
+                                        </div>
+                                    </td>
+                                    <td>{{ property.created_at.strftime('%b %d, %Y') }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="{{ url_for('main.property_detail', property_id=property.id) }}" 
+                                               class="btn btn-outline-primary" title="View">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('main.edit_property', property_id=property.id) }}" 
+                                               class="btn btn-outline-secondary" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button class="btn btn-outline-danger" 
+                                                    onclick="deleteProperty({{ property.id }})" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button class="btn btn-outline-success dropdown-toggle" type="button" 
+                                                        data-bs-toggle="dropdown" title="Status">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li><a class="dropdown-item" href="#" onclick="approveProperty({{ property.id }})">Approve</a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="rejectProperty({{ property.id }})">Reject</a></li>
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="updateStatus({{ property.id }}, 'Available')">Available</a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="updateStatus({{ property.id }}, 'Pending')">Pending</a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="updateStatus({{ property.id }}, 'Sold')">Sold</a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="updateStatus({{ property.id }}, 'Rented')">Rented</a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                        <h5>No properties found</h5>
+                        <p class="text-muted">No properties match your search criteria</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if properties.pages > 1 %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <nav aria-label="Properties pagination">
+                <ul class="pagination justify-content-center">
+                    {% if properties.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('main.admin_properties', page=properties.prev_num) }}">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in properties.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num != properties.page %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('main.admin_properties', page=page_num) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                            {% else %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                            {% endif %}
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if properties.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('main.admin_properties', page=properties.next_num) }}">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function deleteProperty(propertyId) {
+    if (confirm('Are you sure you want to delete this property? This action cannot be undone.')) {
+        fetch(`/api/admin/property/${propertyId}/delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Failed to delete property');
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting property:', error);
+            alert('Failed to delete property');
+        });
+    }
+}
+
+function approveProperty(propertyId) {
+    if (confirm('Are you sure you want to approve this property?')) {
+        fetch(`/api/admin/property/${propertyId}/approve`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Failed to approve property');
+            }
+        })
+        .catch(error => {
+            console.error('Error approving property:', error);
+            alert('Failed to approve property');
+        });
+    }
+}
+
+function rejectProperty(propertyId) {
+    if (confirm('Are you sure you want to reject this property?')) {
+        fetch(`/api/admin/property/${propertyId}/reject`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Failed to reject property');
+            }
+        })
+        .catch(error => {
+            console.error('Error rejecting property:', error);
+            alert('Failed to reject property');
+        });
+    }
+}
+
+function updateStatus(propertyId, newStatus) {
+    if (confirm(`Are you sure you want to change this property's status to ${newStatus}?`)) {
+        fetch(`/api/admin/property/${propertyId}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: newStatus })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Failed to update property status');
+            }
+        })
+        .catch(error => {
+            console.error('Error updating property status:', error);
+            alert('Failed to update property status');
+        });
+    }
+}
+
+// Export functionality disabled - route does not exist yet
+/*
+function exportProperties() {
+    // Export functionality
+    const statusFilter = document.getElementById('statusFilter').value;
+    const typeFilter = document.getElementById('typeFilter').value;
+    
+    let url = '/api/admin/properties/export?';
+    if (statusFilter) url += `status=${statusFilter}&`;
+    if (typeFilter) url += `type=${typeFilter}`;
+    
+    window.open(url, '_blank');
+}
+*/
+</script>
+{% endblock %}

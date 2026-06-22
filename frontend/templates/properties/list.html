@@ -1,0 +1,140 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2 class="mb-4">Property Marketplace</h2>
+
+<div class="card mb-4 p-3 shadow-sm">
+
+<form method="GET" action="/properties">
+
+<div class="row g-3">
+
+<div class="col-md-3">
+<label class="form-label">City</label>
+<input name="city" class="form-control" placeholder="Enter city">
+</div>
+
+<div class="col-md-3">
+<label class="form-label">Property Type</label>
+<select name="property_type" class="form-control">
+<option value="">All</option>
+<option>Apartment</option>
+<option>Villa</option>
+<option>Office</option>
+<option>House</option>
+</select>
+</div>
+
+<div class="col-md-2">
+<label class="form-label">Min Price</label>
+<input name="min_price" class="form-control">
+</div>
+
+<div class="col-md-2">
+<label class="form-label">Max Price</label>
+<input name="max_price" class="form-control">
+</div>
+
+<div class="col-md-2 d-flex align-items-end">
+<button class="btn btn-primary w-100">
+Filter
+</button>
+</div>
+
+</div>
+
+</form>
+
+</div>
+
+<div class="row">
+
+{% if properties %}
+
+{% for property in properties %}
+
+<div class="col-md-6 col-lg-4 mb-4">
+
+<div class="card shadow-sm position-relative property-card">
+
+<img
+src="{{ property.image_url if property.image_url else 'https://images.unsplash.com/photo-1560185127-6ed189bf02f4' }}"
+class="card-img-top"
+style="height:220px; object-fit:cover;"
+
+>
+
+<!-- Favorite Heart Button -->
+<button 
+    id="favorite-btn-{{ property.id }}" 
+    class="btn btn-sm position-absolute top-0 end-0 m-2 rounded-circle bg-white shadow-sm"
+    onclick="toggleFavorite({{ property.id }})"
+    style="z-index: 10;"
+>
+    <i class="fas fa-heart" id="favorite-icon-{{ property.id }}" style="color: {{ '#dc3545' if property.is_favorited else '#6c757d' }};"></i>
+</button>
+
+<div class="card-body">
+
+<h5 class="card-title property-title">{{ property.title }}</h5>
+
+<p class="property-location">
+<i class="fas fa-map-marker-alt me-1"></i> {{ property.locality }}, {{ property.city }}
+</p>
+
+<p class="property-price">
+₹{{ "{:,}".format((property.price or 0)|int) }}
+</p>
+
+<a href="/property/{{property.id}}" class="btn btn-primary btn-sm">
+View Details
+</a>
+
+</div>
+</div>
+
+</div>
+
+{% endfor %}
+
+{% else %}
+
+<div class="col-12 text-center mt-5">
+<h4>No properties found</h4>
+</div>
+
+{% endif %}
+
+<script>
+function toggleFavorite(propertyId) {
+    fetch('/favorites/toggle/' + propertyId, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update heart icon
+            const icon = document.getElementById('favorite-icon-' + propertyId);
+            if (data.is_favorited) {
+                icon.style.color = '#dc3545'; // Red for favorited
+            } else {
+                icon.style.color = '#6c757d'; // Gray for not favorited
+            }
+        } else {
+            alert('Failed to update favorite status');
+        }
+    })
+    .catch(error => {
+        console.error('Error toggling favorite:', error);
+        alert('Failed to update favorite status');
+    });
+}
+</script>
+
+{% endblock %}

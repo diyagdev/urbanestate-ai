@@ -1,0 +1,153 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ facility_name }} - UrbanEstate AI{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<!-- Facility Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="mb-3">{{ facility_name }} Facility</h2>
+                        <p class="lead text-muted">{{ facility.description }}</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="facility-icon-large">
+                            {% set facility_icons = {
+                                "Gym": "fa-dumbbell",
+                                "Swimming Pool": "fa-water",
+                                "Parking": "fa-car",
+                                "Security": "fa-shield-alt",
+                                "Garden": "fa-tree",
+                                "Lift": "fa-elevator",
+                                "Clubhouse": "fa-building"
+                            } %}
+                            <i class="fas {{ facility_icons.get(facility_name, 'fa-home') }} fa-5x text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Related Properties -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-gradient-primary text-white">
+                <h5 class="mb-0">Properties with {{ facility_name }} Facility</h5>
+            </div>
+            <div class="card-body">
+                {% if facility.properties %}
+                <div class="row">
+                    {% for property in facility.properties %}
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card h-100 border-0 shadow-sm property-card">
+                            {% if property.images %}
+                            <img src="{{ property.images[0].image_url }}" class="card-img-top" alt="{{ property.title }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="fas fa-home fa-3x text-muted"></i>
+                            </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h6 class="card-title">{{ property.title }}</h6>
+                                <p class="text-muted small mb-2">
+                                    <i class="fas fa-map-marker-alt"></i> {{ property.city }}, {{ property.locality }}
+                                </p>
+                                <h5 class="text-primary">₹{{ "{:,.0f}".format(property.price) }}</h5>
+                                <div class="mb-3">
+                                    <span class="badge bg-secondary">{{ property.property_type }}</span>
+                                    {% if property.bedrooms %}
+                                    <span class="badge bg-info">{{ property.bedrooms }} BHK</span>
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ url_for('main.property_detail', property_id=property.id) }}" class="btn btn-sm btn-primary flex-fill">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="saveProperty('{{ property.id }}')">
+                                        <i class="fas fa-heart"></i> Save
+                                    </button>
+                                    <button class="btn btn-sm btn-success" onclick="inquireProperty('{{ property.id }}')">
+                                        <i class="fas fa-envelope"></i> Inquire
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-home fa-4x text-muted mb-3"></i>
+                    <h5>No properties available</h5>
+                    <p class="text-muted">No properties currently available with this facility.</p>
+                    <a href="{{ url_for('main.properties') }}" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Browse All Properties
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<style>
+.facility-icon-large {
+    transition: transform 0.3s ease;
+}
+
+.facility-icon-large:hover {
+    transform: scale(1.1);
+}
+
+.property-card {
+    transition: all 0.3s ease;
+}
+
+.property-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+}
+
+.card {
+    border-radius: 12px;
+    transition: all 0.2s ease;
+}
+
+.btn {
+    transition: all 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+</style>
+
+<script>
+function saveProperty(propertyId) {
+    // Placeholder for save property functionality
+    console.log('Saving property:', propertyId);
+    alert('Property saved to favorites!');
+}
+
+function inquireProperty(propertyId) {
+    // Redirect to property detail with inquiry modal
+    window.location.href = `{{ url_for('main.property_detail', property_id=0) }}`.replace('0', propertyId) + '#inquire';
+}
+</script>
+
+{% endblock %}

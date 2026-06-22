@@ -1,0 +1,214 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ post.meta_title or post.title }} - UrbanEstate AI Blog{% endblock %}
+
+{% block meta_description %}{{ post.meta_description or post.excerpt }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section-blog">
+    <div class="container-fluid p-0">
+        <div class="position-relative">
+            <img src="{{ post.featured_image or 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800' }}" alt="{{ post.title }}" class="img-fluid w-100" style="height: 500px; object-fit: cover;">
+            <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-60 d-flex align-items-center">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-8 mx-auto text-center text-white">
+                            <div class="d-flex justify-content-center align-items-center mb-3">
+                                <span class="badge bg-warning text-dark me-2">{{ post.category }}</span>
+                                <span class="opacity-75">{{ post.published_at.strftime('%B %d, %Y') if post.published_at else '' }}</span>
+                            </div>
+                            <h1 class="display-4 fw-bold mb-3">{{ post.title }}</h1>
+                            <p class="lead opacity-75">By {{ post.author_name }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Blog Content -->
+<section class="section-padding">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- Tags -->
+                {% if post.tags %}
+                <div class="text-center mb-4">
+                    {% for tag in post.get_tag_list() %}
+                    <span class="badge bg-light text-dark me-2">#{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <!-- Article Content -->
+                <div class="blog-content-premium">
+                    <div class="content-wrapper">
+                        {{ post.content | safe }}
+                    </div>
+                </div>
+                
+                <!-- Share Buttons -->
+                <div class="border-top border-bottom py-4 my-5">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="text-muted">
+                            <i class="fas fa-eye me-2"></i> {{ post.views_count }} views
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary btn-sm" onclick="window.open('https://www.facebook.com/sharer/sharer.php?u={{ url_for('main.blog_detail', slug=post.slug, _external=True) }}', '_blank')">
+                                <i class="fab fa-facebook-f me-1"></i> Share
+                            </button>
+                            <button class="btn btn-outline-info btn-sm" onclick="window.open('https://twitter.com/intent/tweet?url={{ url_for('main.blog_detail', slug=post.slug, _external=True) }}&text={{ post.title }}', '_blank')">
+                                <i class="fab fa-twitter me-1"></i> Tweet
+                            </button>
+                            <button class="btn btn-outline-success btn-sm" onclick="window.open('https://www.linkedin.com/sharing/share-offsite/?url={{ url_for('main.blog_detail', slug=post.slug, _external=True) }}', '_blank')">
+                                <i class="fab fa-linkedin-in me-1"></i> Share
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Previous/Next Navigation -->
+                {% if prev_post or next_post %}
+                <div class="row mb-5">
+                    <div class="col-6">
+                        {% if prev_post %}
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body p-4">
+                                <small class="text-muted d-block mb-2">← Previous</small>
+                                <h6 class="mb-0"><a href="{{ url_for('main.blog_detail', slug=prev_post.slug) }}" class="text-decoration-none text-dark">{{ prev_post.title }}</a></h6>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-6">
+                        {% if next_post %}
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body p-4 text-end">
+                                <small class="text-muted d-block mb-2">Next →</small>
+                                <h6 class="mb-0"><a href="{{ url_for('main.blog_detail', slug=next_post.slug) }}" class="text-decoration-none text-dark">{{ next_post.title }}</a></h6>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Related Posts -->
+                {% if related_posts %}
+                <div class="mt-5 pt-5">
+                    <h3 class="h3 mb-4 text-center">Related Articles</h3>
+                    <div class="row g-4">
+                        {% for related_post in related_posts %}
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 shadow-sm hover-shadow">
+                                <img src="{{ related_post.featured_image or 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800' }}" class="card-img-top" alt="{{ related_post.title }}" style="height: 200px; object-fit: cover;">
+                                <div class="card-body p-3">
+                                    <span class="badge bg-primary text-white small mb-2">{{ related_post.category }}</span>
+                                    <h6 class="h6 mb-2">{{ related_post.title }}</h6>
+                                    <p class="text-muted small mb-3">{{ related_post.excerpt[:80] }}...</p>
+                                    <a href="{{ url_for('main.blog_detail', slug=related_post.slug) }}" class="btn btn-sm btn-outline-primary">Read More →</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Back to Blog -->
+                <div class="text-center mt-5">
+                    <a href="{{ url_for('main.blog_listing') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left me-2"></i> Back to Blog
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.hero-section-blog {
+    margin-top: -76px;
+}
+
+.blog-content-premium {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.content-wrapper {
+    line-height: 1.8;
+    font-size: 18px;
+    color: #333;
+}
+
+.content-wrapper h1, .content-wrapper h2, .content-wrapper h3,
+.content-wrapper h4, .content-wrapper h5, .content-wrapper h6 {
+    font-weight: 600;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    color: #2c3e50;
+}
+
+.content-wrapper h1 { font-size: 2.5rem; }
+.content-wrapper h2 { font-size: 2rem; }
+.content-wrapper h3 { font-size: 1.75rem; }
+.content-wrapper h4 { font-size: 1.5rem; }
+.content-wrapper h5 { font-size: 1.25rem; }
+.content-wrapper h6 { font-size: 1.1rem; }
+
+.content-wrapper p {
+    margin-bottom: 1.5rem;
+}
+
+.content-wrapper ul, .content-wrapper ol {
+    margin-bottom: 1.5rem;
+    padding-left: 2rem;
+}
+
+.content-wrapper li {
+    margin-bottom: 0.5rem;
+}
+
+.content-wrapper blockquote {
+    border-left: 4px solid #007bff;
+    padding-left: 1.5rem;
+    margin: 2rem 0;
+    font-style: italic;
+    color: #6c757d;
+}
+
+.content-wrapper img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 2rem 0;
+}
+
+.content-wrapper code {
+    background-color: #f8f9fa;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.content-wrapper pre {
+    background-color: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 2rem 0;
+}
+
+.hover-shadow {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 3rem rgba(0,0,0,.175)!important;
+}
+</style>
+{% endblock %}

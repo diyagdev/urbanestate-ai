@@ -1,0 +1,188 @@
+{% extends "layout.html" %}
+
+{% block title %}Reports - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Reports</h1>
+                <span class="badge bg-info">Management</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-info text-white">
+                <div class="card-body">
+                    <h2>Report Management</h2>
+                    <p class="lead">Generate comprehensive property and investment reports</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="{{ url_for('main.reports_builder') }}" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-plus mb-2"></i><br>
+                                Create New Report
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="{{ url_for('main.reports_history') }}" class="btn btn-outline-primary btn-lg w-100">
+                                <i class="fas fa-history mb-2"></i><br>
+                                Report History
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="{{ url_for('main.reports_properties') }}" class="btn btn-outline-secondary btn-lg w-100">
+                                <i class="fas fa-home mb-2"></i><br>
+                                Property Reports
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="{{ url_for('main.reports_interior') }}" class="btn btn-outline-info btn-lg w-100">
+                                <i class="fas fa-paint-brush mb-2"></i><br>
+                                Interior Reports
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Generated Reports</h5>
+                    <span class="badge bg-primary">{{ reports|length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if reports %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Property</th>
+                                    <th>Modules</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in reports %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ report.title }}</strong>
+                                        {% if report.modules %}
+                                        <br>
+                                        <small class="text-muted">Modules: {{ report.modules }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if report.property %}
+                                        <a href="{{ url_for('main.property_detail', property_id=report.property.id) }}">
+                                            {{ report.property.title }}
+                                        </a>
+                                        {% else %}
+                                        <span class="text-muted">Multiple Properties</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if report.modules %}
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% if 'interior' in report.modules %}
+                                            <span class="badge bg-info">Interior</span>
+                                            {% endif %}
+                                            {% if 'development' in report.modules %}
+                                            <span class="badge bg-warning">Development</span>
+                                            {% endif %}
+                                            {% if 'finance' in report.modules %}
+                                            <span class="badge bg-success">Finance</span>
+                                            {% endif %}
+                                            {% if 'comparison' in report.modules %}
+                                            <span class="badge bg-primary">Comparison</span>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ report.created_at.strftime('%b %d, %Y') }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('main.view_report', report_id=report.id) }}" 
+                                               class="btn btn-outline-primary btn-sm" title="View">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('main.download_report', report_id=report.id) }}" 
+                                               class="btn btn-outline-success btn-sm" title="Download">
+                                                <i class="fas fa-download"></i>
+                                            </a>
+                                            <button class="btn btn-outline-danger btn-sm" 
+                                                    onclick="deleteReport({{ report.id }})" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                        <h5>No reports generated yet</h5>
+                        <p class="text-muted">Create your first comprehensive property report</p>
+                        <a href="{{ url_for('main.reports_builder') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Create Your First Report
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteReport(reportId) {
+    if (confirm('Are you sure you want to delete this report? This action cannot be undone.')) {
+        fetch(`/reports/delete/${reportId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error deleting report: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error deleting report');
+        });
+    }
+}
+</script>
+{% endblock %}

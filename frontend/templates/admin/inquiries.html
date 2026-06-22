@@ -1,0 +1,534 @@
+{% extends "layout.html" %}
+
+{% block title %}Manage Inquiries - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3">Manage Inquiries</h1>
+                    <p class="text-muted">Review and respond to property inquiries</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('main.admin_dashboard') }}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                    <!-- Export disabled - route does not exist yet -->
+                    <!-- <button class="btn btn-primary" onclick="exportInquiries()">
+                        <i class="fas fa-download"></i> Export
+                    </button> -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ inquiries.total }}</h4>
+                            <p class="mb-0">Total Inquiries</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-envelope fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ inquiries.items|selectattr('status', 'equalto', 'Pending')|list|length }}</h4>
+                            <p class="mb-0">Pending</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clock fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ inquiries.items|selectattr('status', 'equalto', 'Responded')|list|length }}</h4>
+                            <p class="mb-0">Responded</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-reply fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ inquiries.items|selectattr('status', 'equalto', 'Resolved')|list|length }}</h4>
+                            <p class="mb-0">Resolved</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inquiries Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">All Inquiries</h5>
+                    <div class="d-flex gap-2">
+                        <div class="input-group" style="width: 300px;">
+                            <input type="text" class="form-control" placeholder="Search inquiries..." id="inquirySearch">
+                            <button class="btn btn-outline-secondary" type="button">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <select class="form-select" style="width: 150px;" id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Responded">Responded</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                        <select class="form-select" style="width: 150px;" id="dateFilter">
+                            <option value="">All Time</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if inquiries.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="inquiriesTable">
+                            <thead>
+                                <tr>
+                                    <th>Property</th>
+                                    <th>Buyer Name</th>
+                                    <th>Email</th>
+                                    <th>Message</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inquiry in inquiries.items %}
+                                <tr data-property="{{ inquiry.property.title.lower() }}" 
+                                    data-name="{{ inquiry.user.name.lower() }}" 
+                                    data-email="{{ inquiry.user.email.lower() }}" 
+                                    data-status="{{ inquiry.status }}"
+                                    data-date="{{ inquiry.created_at.strftime('%Y-%m-%d') }}">
+                                    <td>
+                                        <div class="d-flex align-items-start">
+                                            {% if inquiry.property.main_image %}
+                                            <img src="{{ url_for('static', filename='images/properties/' + inquiry.property.main_image) }}" 
+                                                 class="rounded me-2" style="width: 50px; height: 50px; object-fit: cover;" alt="{{ inquiry.property.title }}">
+                                            {% else %}
+                                            <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=50&h=50&fit=crop&crop=entropy&auto=format" 
+                                                 class="rounded me-2" style="width: 50px; height: 50px; object-fit: cover;" alt="{{ inquiry.property.title }}">
+                                            {% endif %}
+                                            <div>
+                                                <strong>{{ inquiry.property.title }}</strong><br>
+                                                <small class="text-muted">{{ inquiry.property.city }}</small>
+                                                <br><small class="text-primary">₹{{ "{:,.0f}".format(inquiry.property.price) }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px; font-size: 12px;">
+                                                {{ inquiry.user.name[0].upper() }}
+                                            </div>
+                                            <div>
+                                                <strong>{{ inquiry.user.name }}</strong><br>
+                                                <small class="text-muted">{{ inquiry.user.role }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ inquiry.user.email }}</td>
+                                    <td>
+                                        <div class="text-truncate" style="max-width: 200px;" title="{{ inquiry.message }}">
+                                            {{ inquiry.message[:80] }}{% if inquiry.message|length > 80 %}...{% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            {{ inquiry.created_at.strftime('%b %d, %Y') }}<br>
+                                            <small class="text-muted">{{ inquiry.created_at.strftime('%I:%M %p') }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 
+                                            'warning' if inquiry.status == 'Pending'
+                                            else 'info' if inquiry.status == 'Responded'
+                                            else 'success' if inquiry.status == 'Resolved'
+                                            else 'secondary'
+                                        }}">
+                                            {{ inquiry.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button class="btn btn-outline-primary" onclick="viewInquiry({{ inquiry.id }})" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-outline-success" onclick="replyInquiry({{ inquiry.id }})" title="Reply">
+                                                <i class="fas fa-reply"></i>
+                                            </button>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button class="btn btn-outline-info dropdown-toggle" type="button" 
+                                                        data-bs-toggle="dropdown" title="Mark as">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li><a class="dropdown-item" href="#" onclick="updateStatus({{ inquiry.id }}, 'Pending')">Pending</a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="updateStatus({{ inquiry.id }}, 'Responded')">Responded</a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="updateStatus({{ inquiry.id }}, 'Resolved')">Resolved</a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-envelope-open fa-3x text-muted mb-3"></i>
+                        <h5>No inquiries found</h5>
+                        <p class="text-muted">No inquiries match your search criteria</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if inquiries.pages > 1 %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <nav aria-label="Inquiries pagination">
+                <ul class="pagination justify-content-center">
+                    {% if inquiries.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('main.admin_inquiries', page=inquiries.prev_num) }}">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in inquiries.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num != inquiries.page %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('main.admin_inquiries', page=page_num) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                            {% else %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                            {% endif %}
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if inquiries.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('main.admin_inquiries', page=inquiries.next_num) }}">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Inquiry Details Modal -->
+<div class="modal fade" id="inquiryDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Inquiry Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="inquiryDetailsContent">
+                    <!-- Inquiry details will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="replyFromModal()">Reply</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reply Modal -->
+<div class="modal fade" id="replyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Reply to Inquiry</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="replyForm">
+                    <div class="mb-3">
+                        <label class="form-label">To:</label>
+                        <input type="text" class="form-control" id="replyTo" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Subject:</label>
+                        <input type="text" class="form-control" id="replySubject" value="Regarding your property inquiry" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Message:</label>
+                        <textarea class="form-control" id="replyMessage" rows="6" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="sendReply()">Send Reply</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentInquiryId = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Search and filter functionality
+    const searchInput = document.getElementById('inquirySearch');
+    const statusFilter = document.getElementById('statusFilter');
+    const dateFilter = document.getElementById('dateFilter');
+    const tableRows = document.querySelectorAll('#inquiriesTable tbody tr');
+    
+    function filterTable() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const selectedStatus = statusFilter.value.toLowerCase();
+        const selectedDate = dateFilter.value;
+        
+        const today = new Date();
+        const todayStr = today.toISOString().split('T')[0];
+        
+        tableRows.forEach(row => {
+            const property = row.dataset.property;
+            const name = row.dataset.name;
+            const email = row.dataset.email;
+            const status = row.dataset.status;
+            const date = row.dataset.date;
+            
+            const matchesSearch = property.includes(searchTerm) || name.includes(searchTerm) || email.includes(searchTerm);
+            const matchesStatus = !selectedStatus || status === selectedStatus;
+            
+            let matchesDate = true;
+            if (selectedDate === 'today') {
+                matchesDate = date === todayStr;
+            } else if (selectedDate === 'week') {
+                const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+                matchesDate = new Date(date) >= weekAgo;
+            } else if (selectedDate === 'month') {
+                const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+                matchesDate = new Date(date) >= monthAgo;
+            }
+            
+            row.style.display = matchesSearch && matchesStatus && matchesDate ? '' : 'none';
+        });
+    }
+    
+    searchInput.addEventListener('input', filterTable);
+    statusFilter.addEventListener('change', filterTable);
+    dateFilter.addEventListener('change', filterTable);
+});
+
+function viewInquiry(inquiryId) {
+    currentInquiryId = inquiryId;
+    
+    fetch(`/api/admin/inquiry/${inquiryId}`)
+        .then(response => response.json())
+        .then(data => {
+            const content = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Property Information</h6>
+                        <div class="d-flex align-items-start mb-3">
+                            <img src="${data.property.main_image || 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=60&h=60&fit=crop&crop=entropy&auto=format'}" 
+                                 class="rounded me-2" style="width: 60px; height: 60px; object-fit: cover;" alt="${data.property.title}">
+                            <div>
+                                <strong>${data.property.title}</strong><br>
+                                <small class="text-muted">${data.property.city}</small><br>
+                                <small class="text-primary">₹${parseFloat(data.property.price).toLocaleString()}</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Buyer Information</h6>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                ${data.user.name[0].toUpperCase()}
+                            </div>
+                            <div>
+                                <strong>${data.user.name}</strong><br>
+                                <small class="text-muted">${data.user.email}</small><br>
+                                <small class="text-muted">${data.user.role}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <h6>Inquiry Message</h6>
+                        <div class="bg-light p-3 rounded">
+                            <p class="mb-0">${data.message}</p>
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                <i class="fas fa-clock"></i> ${new Date(data.created_at).toLocaleString()}
+                            </small>
+                            <span class="ms-3">
+                                <span class="badge bg-${data.status === 'Pending' ? 'warning' : data.status === 'Responded' ? 'info' : 'success'}">
+                                    ${data.status}
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('inquiryDetailsContent').innerHTML = content;
+            new bootstrap.Modal(document.getElementById('inquiryDetailsModal')).show();
+        })
+        .catch(error => {
+            console.error('Error loading inquiry details:', error);
+            alert('Failed to load inquiry details');
+        });
+}
+
+function replyInquiry(inquiryId) {
+    currentInquiryId = inquiryId;
+    
+    fetch(`/api/admin/inquiry/${inquiryId}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('replyTo').value = data.user.email;
+            document.getElementById('replyMessage').value = '';
+            new bootstrap.Modal(document.getElementById('replyModal')).show();
+        })
+        .catch(error => {
+            console.error('Error loading inquiry details:', error);
+            alert('Failed to load inquiry details');
+        });
+}
+
+function replyFromModal() {
+    bootstrap.Modal.getInstance(document.getElementById('inquiryDetailsModal')).hide();
+    replyInquiry(currentInquiryId);
+}
+
+function sendReply() {
+    const message = document.getElementById('replyMessage').value;
+    const email = document.getElementById('replyTo').value;
+    
+    if (!message.trim()) {
+        alert('Please enter a reply message');
+        return;
+    }
+    
+    fetch(`/api/admin/inquiry/${currentInquiryId}/reply`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrf_token]').value
+        },
+        body: JSON.stringify({ message: message })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Reply sent successfully');
+            bootstrap.Modal.getInstance(document.getElementById('replyModal')).hide();
+            location.reload();
+        } else {
+            alert('Failed to send reply');
+        }
+    })
+    .catch(error => {
+        console.error('Error sending reply:', error);
+        alert('Failed to send reply');
+    });
+}
+
+function updateStatus(inquiryId, newStatus) {
+    if (confirm(`Are you sure you want to mark this inquiry as ${newStatus}?`)) {
+        fetch(`/api/admin/inquiry/${inquiryId}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: newStatus })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Failed to update inquiry status');
+            }
+        })
+        .catch(error => {
+            console.error('Error updating inquiry status:', error);
+            alert('Failed to update inquiry status');
+        });
+    }
+}
+
+// Export functionality disabled - route does not exist yet
+/*
+function exportInquiries() {
+    const statusFilter = document.getElementById('statusFilter').value;
+    const dateFilter = document.getElementById('dateFilter').value;
+    
+    let url = '/api/admin/inquiries/export?';
+    if (statusFilter) url += `status=${statusFilter}&`;
+    if (dateFilter) url += `date=${dateFilter}`;
+    
+    window.open(url, '_blank');
+}
+*/
+</script>
+{% endblock %}

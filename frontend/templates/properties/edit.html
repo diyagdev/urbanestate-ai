@@ -1,0 +1,206 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<div class="row">
+
+<div class="col-lg-8">
+
+<h3>Edit Property</h3>
+
+<form method="POST" enctype="multipart/form-data">
+
+<div class="card shadow-sm p-4">
+
+<!-- Basic Information -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h6 class="mb-3">Basic Information</h6>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Property Title *</label>
+        <input type="text" name="title" class="form-control" value="{{ property.title or '' }}" required>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Property Type *</label>
+        <select name="property_type" class="form-select" required>
+            <option value="">Select Type</option>
+            <option value="House" {{ 'selected' if property.property_type == 'House' }}>House</option>
+            <option value="Apartment" {{ 'selected' if property.property_type == 'Apartment' }}>Apartment</option>
+            <option value="Villa" {{ 'selected' if property.property_type == 'Villa' }}>Villa</option>
+            <option value="Office" {{ 'selected' if property.property_type == 'Office' }}>Office</option>
+        </select>
+    </div>
+</div>
+
+<!-- Address Information -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h6 class="mb-3">Address Information</h6>
+    </div>
+    <div class="col-md-12 mb-3">
+        <label class="form-label">Address *</label>
+        <input type="text" name="address" class="form-control" value="{{ property.address or '' }}" required>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">City *</label>
+        <input type="text" name="city" class="form-control" value="{{ property.city or '' }}" required>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">State *</label>
+        <input type="text" name="state" class="form-control" value="{{ property.state or '' }}" required>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Pincode</label>
+        <input type="text" name="pincode" class="form-control" value="{{ property.pincode or '' }}">
+    </div>
+</div>
+
+<!-- Property Details -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h6 class="mb-3">Property Details</h6>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label class="form-label">Bedrooms *</label>
+        <input type="number" name="bedrooms" class="form-control" value="{{ property.bedrooms or '' }}" required>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label class="form-label">Bathrooms *</label>
+        <input type="number" name="bathrooms" class="form-control" value="{{ property.bathrooms or '' }}" required>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label class="form-label">Area (sqft) *</label>
+        <input type="number" name="area_sqft" class="form-control" value="{{ property.area_sqft or '' }}" required>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+            <option value="Available" {{ 'selected' if property.status == 'Available' }}>Available</option>
+            <option value="Sold" {{ 'selected' if property.status == 'Sold' }}>Sold</option>
+            <option value="Rented" {{ 'selected' if property.status == 'Rented' }}>Rented</option>
+        </select>
+    </div>
+</div>
+
+<!-- Pricing -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h6 class="mb-3">Pricing</h6>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Price (₹) *</label>
+        <input type="number" name="price" class="form-control" value="{{ property.price or '' }}" required>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Price per sqft</label>
+        <input type="number" class="form-control" readonly value="{{ property.price_per_sqft or '' }}">
+    </div>
+</div>
+
+<!-- Description -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h6 class="mb-3">Description</h6>
+        <textarea name="description" class="form-control" rows="4">{{ property.description or '' }}</textarea>
+    </div>
+</div>
+
+<!-- Images -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h6 class="mb-3">Property Images</h6>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Main Image</label>
+        <input type="file" name="main_image" class="form-control" accept="image/*">
+        <div class="form-text">Upload new main property image</div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Gallery Images</label>
+        <input type="file" name="gallery_images" class="form-control" multiple accept="image/*">
+        <div class="form-text">Upload multiple gallery images</div>
+    </div>
+</div>
+
+<!-- Submit Button -->
+<div class="row">
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Update Property
+        </button>
+        <a href="/property/{{ property.id }}" class="btn btn-secondary ms-2">
+            <i class="fas fa-times"></i> Cancel
+        </a>
+    </div>
+</div>
+
+</div>
+
+</form>
+
+</div>
+
+<div class="col-lg-4">
+
+<div class="card mb-3">
+<div class="card-header">Property Preview</div>
+<div class="card-body">
+    <h6>{{ property.title or 'Untitled Property' }}</h6>
+    <p class="text-muted">{{ property.address or '' }}, {{ property.city or '' }}</p>
+    <h5 class="text-primary">₹{{ "{:,}".format((property.price or 0)|int) }}</h5>
+    <div class="mb-2">
+        <span class="badge bg-light text-dark me-1">{{ property.bedrooms or '0' }} Bed</span>
+        <span class="badge bg-light text-dark me-1">{{ property.bathrooms or '0' }} Bath</span>
+        <span class="badge bg-light text-dark">{{ property.area_sqft or '0' }} sqft</span>
+    </div>
+</div>
+</div>
+
+<div class="card mb-3">
+<div class="card-header">Property Statistics</div>
+<div class="card-body">
+    <div class="d-flex justify-content-between mb-2">
+        <span>Views</span>
+        <strong>0</strong>
+    </div>
+    <div class="d-flex justify-content-between mb-2">
+        <span>Inquiries</span>
+        <strong>0</strong>
+    </div>
+    <div class="d-flex justify-content-between">
+        <span>Days Listed</span>
+        <strong>1</strong>
+    </div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-header">Optimization Tips</div>
+<div class="card-body">
+    <div class="mb-3">
+        <h6><i class="fas fa-camera text-primary"></i> Update Photos</h6>
+        <p class="text-muted small">Fresh photos attract more buyers</p>
+    </div>
+    <div class="mb-3">
+        <h6><i class="fas fa-tag text-success"></i> Price Adjustment</h6>
+        <p class="text-muted small">Consider price changes based on market</p>
+    </div>
+    <div>
+        <h6><i class="fas fa-info-circle text-info"></i> Enhance Description</h6>
+        <p class="text-muted small">Add recent updates or improvements</p>
+    </div>
+</div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "layout.html" %}
+
+{% block title %}My Inquiries - UrbanEstate AI{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<!-- HEADER -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>My Inquiries</h3>
+    <span class="badge bg-primary">
+        {{ inquiries|length }} Active
+    </span>
+</div>
+
+<!-- STATS -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm">
+            <h6>Total Inquiries</h6>
+            <h4>{{ inquiries|length }}</h4>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm">
+            <h6>Pending</h6>
+            <h4>
+                {{ inquiries | selectattr("status","equalto","Pending") | list | length }}
+            </h4>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm">
+            <h6>Resolved</h6>
+            <h4>
+                {{ inquiries | selectattr("status","equalto","Resolved") | list | length }}
+            </h4>
+        </div>
+    </div>
+</div>
+
+<!-- INQUIRY LIST -->
+{% if inquiries and inquiries|length > 0 %}
+
+    {% for inquiry in inquiries %}
+    <div class="card shadow-sm mb-3 p-3">
+
+        <div class="d-flex justify-content-between">
+            <div>
+                <h5>{{ inquiry.property.title }}</h5>
+                <p class="text-muted mb-1">
+                    📍 {{ inquiry.property.city }}
+                </p>
+            </div>
+
+            <span class="badge 
+                {% if inquiry.status == 'Pending' %}bg-warning
+                {% elif inquiry.status == 'Resolved' %}bg-success
+                {% else %}bg-secondary{% endif %}">
+                {{ inquiry.status }}
+            </span>
+        </div>
+
+        <p class="mt-2">
+            "{{ inquiry.message }}"
+        </p>
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <small class="text-muted">
+                {{ inquiry.created_at.strftime('%d %b %Y') if inquiry.created_at else "" }}
+            </small>
+
+            <div>
+                <a href="/property/{{ inquiry.property.id }}" class="btn btn-sm btn-outline-primary">
+                    View Property
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+    {% endfor %}
+
+{% else %}
+
+    <!-- EMPTY STATE -->
+    <div class="text-center p-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <i class="fas fa-envelope-open fa-3x text-muted mb-3"></i>
+                <h5>No inquiries yet</h5>
+                <p class="text-muted">Start exploring properties to track your inquiries here</p>
+                <a href="{{ url_for('main.properties') }}" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Browse Properties
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<style>
+.card {
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    border-left: 4px solid #007bff;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+}
+
+.badge {
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+}
+
+h6 {
+    color: #6c757d;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+h4 {
+    color: #007bff;
+    font-weight: 700;
+    margin-bottom: 0;
+}
+
+h3 {
+    color: #495057;
+    font-weight: 700;
+}
+
+.text-muted {
+    color: #6c757d;
+}
+
+.bg-warning {
+    background: linear-gradient(135deg, #ffc107, #ff9800);
+}
+
+.bg-success {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.bg-primary {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+}
+
+.btn-outline-primary {
+    border-color: #007bff;
+    color: #007bff;
+    transition: all 0.2s ease;
+}
+
+.btn-outline-primary:hover {
+    background: #007bff;
+    color: white;
+    transform: translateY(-1px);
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+
+{% block title %}Facilities - UrbanEstate AI{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>Explore Property Facilities</h2>
+
+<!-- Optional Filter -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <select class="form-select" id="facilityFilter" onchange="filterFacilities(this.value)">
+            <option value="all">All Facilities</option>
+            <option value="residential">Residential</option>
+            <option value="commercial">Commercial</option>
+        </select>
+    </div>
+</div>
+
+<div class="row mt-4">
+
+{% for facility in facilities %}
+
+<div class="col-md-4 mb-3 facility-card" data-type="residential">
+
+<div class="card shadow-sm hover-card">
+
+<div class="card-body text-center">
+
+<div class="facility-icon mb-3">
+<i class="fas {{ facility.icon }} fa-3x text-primary"></i>
+</div>
+
+<h5>{{ facility.name }}</h5>
+
+<p class="text-muted">Available in premium listings</p>
+
+<a href="/facility/{{ facility.name }}" class="btn btn-primary btn-sm">
+View Details
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+<style>
+.facility-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.hover-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.facility-icon {
+    transition: transform 0.3s ease;
+}
+
+.facility-card:hover .facility-icon {
+    transform: scale(1.1);
+}
+
+.card {
+    border-radius: 12px;
+    transition: all 0.2s ease;
+}
+
+.btn {
+    transition: all 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+</style>
+
+<script>
+function filterFacilities(type) {
+    const cards = document.querySelectorAll('.facility-card');
+    
+    cards.forEach(card => {
+        if (type === 'all' || card.dataset.type === type) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+function showFacilityDetails(facilityName) {
+    // Placeholder for facility details functionality
+    alert(`Showing details for ${facilityName}\n\nThis facility is available in our premium property listings.\n\nIn a full implementation, this would show:\n- Properties with this facility\n- Detailed descriptions\n- Image gallery\n- Filter options`);
+}
+</script>
+
+{% endblock %}

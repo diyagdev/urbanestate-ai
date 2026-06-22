@@ -1,0 +1,204 @@
+{% extends "layout.html" %}
+
+{% block title %}UrbanEstate AI Report Builder{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="text-center">
+                <h1 class="h2 mb-3">UrbanEstate AI Report Builder</h1>
+                <p class="lead text-muted">
+                    Generate comprehensive investment reports combining multiple platform modules.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Form -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Create Investment Report</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('main.generate_report') }}" id="reportForm" onsubmit="return validateForm(event)">
+                        <div class="mb-4">
+                            <label for="report_title" class="form-label">Report Title</label>
+                            <input type="text" class="form-control" id="report_title" name="report_title" placeholder="Enter report title..." required>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="property_id" class="form-label">Select Property</label>
+                            <select class="form-select" id="property_id" name="property_id" required>
+                                <option value="">Choose a property...</option>
+                                {% for property in properties %}
+                                <option value="{{ property.id }}">{{ property.title }} - {{ property.city }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Modules to Include</label>
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="modules" value="property_details" id="module_property_details">
+                                        <label class="form-check-label" for="module_property_details">
+                                            <i class="fas fa-home me-2"></i>Property Details
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="modules" value="interior_design" id="module_interior_design">
+                                        <label class="form-check-label" for="module_interior_design">
+                                            <i class="fas fa-paint-brush me-2"></i>Interior Design Plan
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="modules" value="development_feasibility" id="module_development_feasibility">
+                                        <label class="form-check-label" for="module_development_feasibility">
+                                            <i class="fas fa-building me-2"></i>Development Feasibility
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="modules" value="finance_advisor" id="module_finance_advisor">
+                                        <label class="form-check-label" for="module_finance_advisor">
+                                            <i class="fas fa-chart-line me-2"></i>Finance Advisor Analysis
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="modules" value="property_comparison" id="module_property_comparison">
+                                        <label class="form-check-label" for="module_property_comparison">
+                                            <i class="fas fa-balance-scale me-2"></i>Property Comparison
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="modules" value="analytics_charts" id="module_analytics_charts">
+                                        <label class="form-check-label" for="module_analytics_charts">
+                                            <i class="fas fa-chart-bar me-2"></i>Analytics Charts
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-file-pdf me-2"></i>Generate Report
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<!-- Validation Script -->
+<script>
+function validateForm(event) {
+    event.preventDefault();
+    
+    // Get form values
+    const reportTitle = document.getElementById('report_title').value.trim();
+    const propertyId = document.getElementById('property_id').value;
+    const modules = document.querySelectorAll('input[name="modules"]:checked');
+    
+    // Validation checks
+    let errorMessage = '';
+    
+    if (!reportTitle) {
+        errorMessage = 'Please enter a report title.';
+    } else if (!propertyId) {
+        errorMessage = 'Please select a property.';
+    } else if (modules.length === 0) {
+        errorMessage = 'Please select at least one module.';
+    }
+    
+    // Show error or submit form
+    if (errorMessage) {
+        // Create or update error alert
+        let errorDiv = document.getElementById('formError');
+        if (!errorDiv) {
+            errorDiv = document.createElement('div');
+            errorDiv.id = 'formError';
+            errorDiv.className = 'alert alert-danger alert-dismissible fade show mt-3';
+            errorDiv.innerHTML = `
+                ${errorMessage}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            // Insert error message after form
+            const form = document.getElementById('reportForm');
+            form.parentNode.insertBefore(errorDiv, form.nextSibling);
+        } else {
+            errorDiv.querySelector('.alert').textContent = errorMessage;
+        }
+        
+        // Scroll to error
+        errorDiv.scrollIntoView({ behavior: 'smooth' });
+    } else {
+        // Remove any existing error message
+        const existingError = document.getElementById('formError');
+        if (existingError) {
+            existingError.remove();
+        }
+        
+        // Submit form
+        document.getElementById('reportForm').submit();
+    }
+}
+
+// Clear error message when user starts typing
+document.getElementById('report_title').addEventListener('input', function() {
+    const errorDiv = document.getElementById('formError');
+    if (errorDiv) {
+        errorDiv.remove();
+    }
+});
+
+document.getElementById('property_id').addEventListener('change', function() {
+    const errorDiv = document.getElementById('formError');
+    if (errorDiv) {
+        errorDiv.remove();
+    }
+});
+
+// Clear error when modules are clicked
+document.querySelectorAll('input[name="modules"]').forEach(function(checkbox) {
+    checkbox.addEventListener('change', function() {
+        const errorDiv = document.getElementById('formError');
+        if (errorDiv) {
+            errorDiv.remove();
+        }
+    });
+});
+</script>
+
+{% endblock %}

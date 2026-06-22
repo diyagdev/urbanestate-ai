@@ -1,0 +1,190 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Inquiry Details</h2>
+        <a href="{{ url_for('main.agent_inquiries') }}" class="btn btn-outline-secondary">
+            ← Back to Leads
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Inquiry Information -->
+            <div class="card p-4 mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Inquiry Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-user text-primary me-2"></i>
+                                <div>
+                                    <p class="mb-0 fw-bold">Client Name</p>
+                                    <p class="text-muted">{{ inquiry.name or 'N/A' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-envelope text-primary me-2"></i>
+                                <div>
+                                    <p class="mb-0 fw-bold">Email</p>
+                                    <p class="text-muted">{{ inquiry.email or 'N/A' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-phone text-primary me-2"></i>
+                                <div>
+                                    <p class="mb-0 fw-bold">Phone</p>
+                                    <p class="text-muted">{{ inquiry.phone or 'N/A' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-calendar text-primary me-2"></i>
+                                <div>
+                                    <p class="mb-0 fw-bold">Date</p>
+                                    <p class="text-muted">{{ inquiry.created_at.strftime('%b %d, %Y') or 'N/A' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <div class="d-flex align-items-start">
+                                    <i class="fas fa-comment text-primary me-2"></i>
+                                    <div>
+                                        <p class="mb-0 fw-bold">Message</p>
+                                        <p class="text-muted">{{ inquiry.message or 'No message' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-info-circle text-primary me-2"></i>
+                                    <div>
+                                        <p class="mb-0 fw-bold">Status</p>
+                                        <p class="text-muted">{{ inquiry.status or 'Unknown' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-clock text-primary me-2"></i>
+                                    <div>
+                                        <p class="mb-0 fw-bold">Last Updated</p>
+                                        <p class="text-muted">{{ inquiry.updated_at.strftime('%b %d, %Y') or 'N/A' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if inquiry.reply %}
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <div class="d-flex align-items-start">
+                                    <i class="fas fa-reply text-success me-2"></i>
+                                    <div>
+                                        <p class="mb-0 fw-bold">Your Reply</p>
+                                        <p class="text-muted">{{ inquiry.reply }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Property Information -->
+            <div class="col-lg-4">
+                {% if inquiry.property %}
+                <div class="card p-4 mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Property Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-3">
+                            <img src="{{ inquiry.property.image_url or '/static/images/placeholder-property.jpg' }}" 
+                                 class="img-fluid rounded" 
+                                 alt="{{ inquiry.property.title or 'Property Image' }}"
+                                 style="max-height: 200px; object-fit: cover;">
+                        </div>
+                        
+                        <h6 class="text-center">{{ inquiry.property.title or 'Untitled Property' }}</h6>
+                        <p class="text-muted text-center">{{ inquiry.property.city or 'N/A' }}, {{ inquiry.property.state or 'N/A' }}</p>
+                        
+                        <div class="row">
+                            <div class="col-12 mb-2">
+                                <p class="mb-1"><strong>Type:</strong> {{ inquiry.property.property_type or 'N/A' }}</p>
+                                <p class="mb-1"><strong>Price:</strong> ₹{{ "{:,.0f}".format(inquiry.property.price or 0) }}</p>
+                                <p class="mb-1"><strong>Area:</strong> {{ inquiry.property.area_sqft or 0 }} sqft</p>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <a href="{{ url_for('main.property_detail', property_id=inquiry.property.id) }}" 
+                               class="btn btn-primary btn-sm">
+                                <i class="fas fa-eye"></i> View Property Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Form -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card p-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Update Inquiry</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('main.agent_inquiry_detail', inquiry_id=inquiry.id) }}">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="status" class="form-label">Status</label>
+                                <select name="status" id="status" class="form-select">
+                                    <option value="Pending" {{ 'selected' if inquiry.status == 'Pending' }}>Pending</option>
+                                    <option value="Responded" {{ 'selected' if inquiry.status == 'Responded' }}>Responded</option>
+                                    <option value="Closed" {{ 'selected' if inquiry.status == 'Closed' }}>Closed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="reply" class="form-label">Reply</label>
+                                <textarea name="reply" id="reply" class="form-control" rows="4" 
+                                          placeholder="Enter your reply to the client...">{{ inquiry.reply or '' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Update Inquiry
+                                </button>
+                                <a href="{{ url_for('main.agent_inquiries') }}" class="btn btn-outline-secondary ms-2">
+                                    <i class="fas fa-arrow-left"></i> Back to Leads
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,141 @@
+<!-- Inquiry Modal -->
+<div class="modal fade" id="inquiryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-envelope"></i> Property Inquiry
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" id="inquiryForm">
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="text-primary">Property Information</h6>
+                            <div class="bg-light p-3 rounded">
+                                <p class="mb-0"><strong id="modalPropertyTitle">Loading...</strong></p>
+                                <p class="text-muted mb-0">
+                                    <i class="fas fa-map-marker-alt"></i> 
+                                    <span id="modalPropertyLocation">Loading...</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="inquiryName" class="form-label">Your Name *</label>
+                            <input type="text" class="form-control" id="inquiryName" name="name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="inquiryEmail" class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="inquiryEmail" name="email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="inquiryPhone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="inquiryPhone" name="phone" placeholder="+91 98765 43210">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Best Time to Contact</label>
+                            <select class="form-select" name="contact_time">
+                                <option value="">Any time</option>
+                                <option value="morning">Morning (9AM - 12PM)</option>
+                                <option value="afternoon">Afternoon (12PM - 5PM)</option>
+                                <option value="evening">Evening (5PM - 8PM)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <label for="inquiryMessage" class="form-label">Message *</label>
+                            <textarea class="form-control" id="inquiryMessage" name="message" rows="4" 
+                                      placeholder="I'm interested in this property. Please provide more information about..." required></textarea>
+                            <div class="form-text">
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle"></i> 
+                                    Be specific about your requirements, budget, and timeline for better assistance.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Advisory Context -->
+                    <div class="alert alert-info">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-lightbulb"></i> Why Send an Inquiry?
+                        </h6>
+                        <p class="mb-2">
+                            Connect with a property advisor to discuss:
+                        </p>
+                        <ul class="mb-0">
+                            <li>Investment potential and ROI analysis</li>
+                            <li>Locality insights and future development plans</li>
+                            <li>Financing options and loan assistance</li>
+                            <li>Schedule property visit and negotiation support</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Send Inquiry
+                    </button>
+                </div>
+                <input type="hidden" name="property_id" id="modalPropertyId">
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle inquiry form submission
+    const inquiryForm = document.getElementById('inquiryForm');
+    if (inquiryForm) {
+        inquiryForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(inquiryForm);
+            
+            fetch('/send-inquiry', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('inquiryModal'));
+                    modal.hide();
+                    
+                    // Reset form
+                    inquiryForm.reset();
+                    
+                    // Show success message
+                    alert('Your inquiry has been sent successfully! An agent will contact you soon.');
+                } else {
+                    alert('Failed to send inquiry. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to send inquiry. Please try again.');
+            });
+        });
+    }
+});
+
+// Function to open inquiry modal with property data
+window.openInquiryModal = function(propertyId, propertyTitle, propertyLocation) {
+    document.getElementById('modalPropertyId').value = propertyId;
+    document.getElementById('modalPropertyTitle').textContent = propertyTitle;
+    document.getElementById('modalPropertyLocation').textContent = propertyLocation;
+    
+    const modal = new bootstrap.Modal(document.getElementById('inquiryModal'));
+    modal.show();
+};
+</script>

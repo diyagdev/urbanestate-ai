@@ -1,0 +1,768 @@
+{% extends "layout.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+{% endblock %}
+
+{% block content %}
+<!-- Include Inquiry Modal -->
+{% include 'partials/inquiry_modal.html' %}
+
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('main.properties') }}">Properties</a></li>
+            <li class="breadcrumb-item active">{{ property.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- MAIN CONTENT (LEFT COLUMN) -->
+        <div class="col-lg-8">
+            <!-- 1. Property Images -->
+            <img src="{{ property.image_url if property.image_url else 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c' }}" class="img-fluid rounded mb-3">
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <img src="{{ property.image_url if property.image_url else 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c' }}" class="img-fluid rounded">
+                </div>
+               
+                <div class="col-md-4 mb-3">
+                    <img src="{{ property.image_url if property.image_url else 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c' }}" class="img-fluid rounded">
+                </div>
+            </div>
+            
+            <!-- 2. Property Details -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Property Details</h4>
+                </div>
+                <div class="card-body">
+                    <h3>{{ property.title or "Untitled Property" }}</h3>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h2 class="text-primary">₹{{ "{:,.0f}".format(property.price or 0) }}</h2>
+                            {% if property.price_per_sqft %}
+                            <p class="text-muted">₹{{ "{:,.0f}".format(property.price_per_sqft or 0) }}/sqft</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6>{{ property.property_type or 'Not specified' }}</h6>
+                            <p class="text-muted">{{ property.city or 'N/A' }}, {{ property.state or 'N/A' }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p><strong>Bedrooms:</strong> {{ property.bedrooms or 0 }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Bathrooms:</strong> {{ property.bathrooms or 0 }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Area:</strong> {{ property.area or 0 }} sqft</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Additional Features</h6>
+                            <ul class="list-unstyled">
+                                {% if property.furnishing %}
+                                <li><i class="fas fa-check text-success"></i> {{ property.furnishing or 'Not specified' }}</li>
+                                {% endif %}
+                                {% if property.parking %}
+                                <li><i class="fas fa-check text-success"></i> Parking: {{ property.parking or 'Not specified' }}</li>
+                                {% endif %}
+                                {% if property.balcony %}
+                                <li><i class="fas fa-check text-success"></i> Balcony: {{ property.balcony or 'Not specified' }}</li>
+                                {% endif %}
+                                {% if property.floor %}
+                                <li><i class="fas fa-check text-success"></i> Floor: {{ property.floor or 'Not specified' }}</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Property Status</h6>
+                            <p><span class="badge bg-success">{{ property.status }}</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Description -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Description</h4>
+                </div>
+                <div class="card-body">
+                    <p>{{ property.description }}</p>
+                </div>
+            </div>
+
+            <!-- 4. Location Map -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Location Map</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div id="property-map" style="height:400px;width:100%;border-radius:8px;"></div>
+                </div>
+            </div>
+
+            <script>
+                document.addEventListener("DOMContentLoaded", function() {
+
+                    var map = L.map('property-map').setView([20.5937, 78.9629], 5);
+
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap contributors'
+                    }).addTo(map);
+
+                    fetch("https://nominatim.openstreetmap.org/search?format=json&q={{ property.city }},{{ property.state }}")
+                    .then(response => response.json())
+                    .then(data => {
+
+                        if(data.length > 0){
+
+                            var lat = data[0].lat;
+                            var lon = data[0].lon;
+
+                            map.setView([lat, lon], 13);
+
+                            L.marker([lat, lon])
+                            .addTo(map)
+                            .bindPopup("{{ property.title }}")
+                            .openPopup();
+
+                        }
+
+                    });
+
+                });
+            </script>
+
+            <!-- 5. Locality Intelligence -->
+            {% if insight %}
+            <div class="card mb-4">
+                <div class="card-header bg-gradient-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line"></i> Locality Intelligence
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Average Property Price</h6>
+                            <p>₹{{ "{:,.0f}".format(insight.avg_price or 0) }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Price Growth Trend</h6>
+                            <p>{{ insight.growth_rate }}% annually</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Investment Rating</h6>
+                            <p>{{ insight.investment_rating }}/10</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Market Demand</h6>
+                            <p>{{ insight.market_demand }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 6. Transit Connectivity -->
+            <div class="card mb-4">
+                <div class="card-header bg-gradient-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-route"></i> Transit Connectivity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Public Transport</h6>
+                            <p><i class="fas fa-bus"></i> Bus Routes: 5 nearby</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Metro Access</h6>
+                            <p><i class="fas fa-subway"></i> Metro Stations: 2 within 2km</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. Safety & Livability -->
+            <div class="card mb-4">
+                <div class="card-header bg-gradient-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-shield-alt"></i> Safety & Livability
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <h6>Crime Rate</h6>
+                            <p><i class="fas fa-lock"></i> Low: <span class="text-success">Safe Area</span></p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6>Air Quality</h6>
+                            <p><i class="fas fa-wind"></i> Good: AQI 45</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6>Noise Level</h6>
+                            <p><i class="fas fa-volume-down"></i> Moderate: Urban Average</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6>Green Spaces</h6>
+                            <p><i class="fas fa-tree"></i> Parks: 4 nearby</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. Nearby Infrastructure -->
+            <div class="card mb-4">
+                <div class="card-header bg-gradient-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-building"></i> Nearby Infrastructure
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>Schools</h6>
+                            <p>3 schools within 2km</p>
+                        </div>
+                        <div class="mb-4">
+                            <h6>Description</h6>
+                            <p>{{ property.description or 'This premium property offers an exceptional living experience with modern amenities and thoughtful design. Located in a desirable neighborhood with excellent connectivity, this home provides the perfect blend of comfort and convenience. The spacious layout features high-quality finishes, abundant natural light, and functional spaces designed for contemporary lifestyles. Whether you are looking for a family home or a smart investment, this property delivers exceptional value in today\'s competitive market.' }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Shopping</h6>
+                            <p>Malls and markets within 1km</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 9. Nearby Amenities Intelligence -->
+            <div class="card mb-4">
+                <div class="card-header bg-gradient-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-map-marked-alt"></i> Nearby Amenities Intelligence
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <h6>Transportation</h6>
+                            <p><i class="fas fa-train"></i> Metro/Railway: 1.2 km</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6>Education</h6>
+                            <p><i class="fas fa-graduation-cap"></i> Schools: 3 nearby</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6>Healthcare</h6>
+                            <p><i class="fas fa-hospital"></i> Hospitals: 2 nearby</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6>Shopping</h6>
+                            <p><i class="fas fa-shopping-cart"></i> Malls: 1.5 km</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 10. Investment Potential -->
+            <div class="card mb-4">
+                <div class="card-header bg-gradient-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line"></i> Investment Potential
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>Rental Yield</h6>
+                            <p><i class="fas fa-percentage"></i> 3.5-4.2% annually</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Appreciation</h6>
+                            <p><i class="fas fa-arrow-up"></i> 8-12% in 5 years</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Development Score</h6>
+                            <p><i class="fas fa-hammer"></i> High: Infrastructure Growth</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 11. AI Price Forecast -->
+            {% if prediction and ai_insights %}
+            <div class="card mb-4">
+                <div class="card-header bg-gradient-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar"></i> AI Price Forecast
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Predicted Price (1 Year)</h6>
+                            <h4 class="text-primary">₹{{ "{:,.0f}".format(prediction.year1 or 0) }}</h4>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Predicted Price (5 Years)</h6>
+                            <h4 class="text-success">₹{{ "{:,.0f}".format(prediction.year5 or 0) }}</h4>
+                        </div>
+                    </div>
+                    <hr>
+                    <h6>AI Insights</h6>
+                    <ul class="list-unstyled">
+                        {% for insight in ai_insights %}
+                        <li><i class="fas fa-lightbulb text-warning"></i> {{ insight }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 12. AI Deal Analysis -->
+            {% if deal_analysis %}
+            <div class="card mb-4">
+                <div class="card-header bg-gradient-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-balance-scale"></i> AI Deal Analysis
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Market Position:</strong></p>
+                            <h5 class="{% if market_position == 'Above Market Average' %}text-danger{% else %}text-success{% endif %}">
+                                {{ market_position }}
+                            </h5>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Deal Score:</strong></p>
+                            <h4>{{ deal_analysis.score if deal_analysis.score else 72 }}/100</h4>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <p><strong>Price Difference:</strong></p>
+                            <h4 class="{% if price_difference > 0 %}text-danger{% else %}text-success{% endif %}">
+                                ₹{{ "{:,.0f}".format(price_difference or 0) }}
+                            </h4>
+                        </div>
+                    </div>
+                    <hr>
+                    <h6>Recommendations</h6>
+                    <ul class="list-unstyled">
+                        {% for rec in deal_analysis.recommendations %}
+                        <li><i class="fas fa-check-circle text-info"></i> {{ rec }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 13. AI Recommended Properties -->
+            <div class="card mb-4">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-robot"></i> AI Recommended Properties
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for prop in similar_properties %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6>{{ prop.title or 'Untitled Property' }}</h6>
+                                    <p>₹{{ "{:,.0f}".format(prop.price or 0) }}</p>
+                                    <p class="text-muted">{{ prop.city or 'N/A' }}</p>
+                                    <a href="{{ url_for('main.property_detail', property_id=prop.id) }}" class="btn btn-sm btn-primary">
+                                        View Property
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 14. AI Comparable Market Analysis -->
+            <div class="card mb-4">
+                <div class="card-header bg-gradient-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar"></i> AI Comparable Market Analysis
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Average Price in {{ property.city }}:</strong></p>
+                            <h4 class="text-primary">₹{{ "{:,.0f}".format(avg_price or 0) }}</h4>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Market Position:</strong></p>
+                            <h5 class="{% if market_position == 'Above Market Average' %}text-danger{% else %}text-success{% endif %}">
+                                {{ market_position }}
+                            </h5>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <p><strong>Price Difference:</strong></p>
+                            <h4 class="{% if price_difference > 0 %}text-danger{% else %}text-success{% endif %}">
+                                ₹{{ "{:,.0f}".format(price_difference or 0) }}
+                            </h4>
+                        </div>
+                    </div>
+                    <hr>
+                    <h6>Recent Comparable Listings</h6>
+                    <div class="row">
+                        {% for p in similar_properties %}
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex justify-content-between border-bottom py-2">
+                                <div>
+                                    <strong>{{ p.title }}</strong><br>
+                                    <small>{{ p.city }}</small>
+                                </div>
+                                <div>
+                                    <strong>₹{{ "{:,.0f}".format(p.price or 0) }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIDEBAR (RIGHT COLUMN) -->
+        <div class="col-lg-4">
+            <!-- 1. Property Highlights -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Property Highlights</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-bed text-primary"></i> {{ property.bedrooms }} Bedrooms</li>
+                        <li><i class="fas fa-bath text-primary"></i> {{ property.bathrooms }} Bathrooms</li>
+                        <li><i class="fas fa-expand text-primary"></i> {{ property.area }} sqft</li>
+                        <li><i class="fas fa-home text-primary"></i> {{ property.property_type }}</li>
+                        <li><i class="fas fa-tag text-primary"></i> {{ property.status }}</li>
+                    </ul>
+                </div>
+            </div>
+
+           
+            <!-- 3. Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('main.add_favorite', property_id=property.id) }}" class="btn btn-warning">
+                            <i class="fas fa-heart"></i> Save to Favorites
+                        </a>
+                        <button class="btn btn-outline-primary" onclick="shareProperty()">
+                            <i class="fas fa-share"></i> Share Property
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="addToCompare({{ property.id }})" id="compare-btn-{{ property.id }}">
+                            <i class="fas fa-balance-scale"></i> Compare
+                        </button>
+                        <a href="/pdf/property/{{ property.id }}" class="btn btn-primary">
+                            <i class="fas fa-file-pdf"></i> Download PDF
+                        </a>
+                        <a href="/pdf/property/{{ property.id }}?view=true" target="_blank" class="btn btn-outline-secondary">
+                            <i class="fas fa-eye"></i> View PDF
+                        </a>
+                        <a href="{{ url_for('main.properties') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Properties
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. AI Buyer Assistant -->
+            <div class="card mb-4">
+                <div class="card-header bg-gradient-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-robot"></i> AI Buyer Assistant
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="aiQuestion" class="form-label">Ask about this property:</label>
+                        <div class="input-group">
+                            <input type="text" id="aiQuestion" class="form-control" 
+                                   placeholder="e.g., Is this property overpriced? What's the estimated rent?">
+                            <button class="btn btn-outline-secondary" type="button" onclick="clearAIQuestion()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary w-100" onclick="askAI()">
+                        <i class="fas fa-comments"></i> Ask AI
+                    </button>
+                    <div id="aiAnswer" class="mt-3 p-3 bg-light rounded d-none">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-robot text-primary me-2"></i>
+                            <div id="aiAnswerText" class="flex-grow-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+            <!-- 5. Contact Agent -->
+            <div class="card p-4 mb-4">
+                <h5>Contact Agent</h5>
+                
+                {% if session.get("user_id") %}
+                <form method="POST"
+                      action="{{ url_for('main.send_inquiry_with_property_id', property_id=property.id) }}">
+
+                    <div class="mb-3">
+                        <label for="inquiryMessage" class="form-label">Your Message</label>
+                        <textarea name="message" 
+                                  id="inquiryMessage" 
+                                  class="form-control" 
+                                  rows="4" 
+                                  placeholder="I'm interested in this property..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-paper-plane"></i> Send Inquiry
+                    </button>
+                </form>
+                
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" 
+                   class="btn btn-primary w-100">
+                    <i class="fas fa-sign-in-alt"></i> Login to Contact Agent
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- RIGHT SIDE ANALYTICS COLUMN -->
+        <div class="col-lg-10">
+            <!-- Price Trend Chart -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-line"></i> Price Trend
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="priceTrendChart" height="200"></canvas>
+                </div>
+            </div>
+            
+            <!-- Market Comparison -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar"></i> Market Comparison
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="marketChart" height="200"></canvas>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Quick Stats
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <h4 class="text-primary">{{ property.area_sqft or 'N/A' }}</h4>
+                            <small>Total Sqft</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-success">{{ property.bhk or 'N/A' }}</h4>
+                            <small>BHK</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-warning">{{ property.bath or 'N/A' }}</h4>
+                            <small>Baths</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-danger">{{ property.year_built or 'N/A' }}</h4>
+                            <small>Year Built</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Include map script -->
+{% if property.latitude and property.longitude %}
+<script>
+    // Initialize map
+    var map = L.map('map').setView([{{ property.latitude }}, {{ property.longitude }}], 13);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    var marker = L.marker([{{ property.latitude }}, {{ property.longitude }}]).addTo(map);
+    marker.bindPopup('{{ property.title }}')
+        .openPopup();
+</script>
+{% endif %}
+
+<script>
+    // Property interaction functions
+    function shareProperty() {
+        const url = window.location.href;
+        const title = '{{ property.title }}';
+        
+        if (navigator.share) {
+            navigator.share({
+                title: title,
+                url: url
+            }).catch(err => console.log('Error sharing:', err));
+        } else {
+            // Fallback: copy to clipboard
+            navigator.clipboard.writeText(url).then(() => {
+                alert('Property link copied to clipboard!');
+            });
+        }
+    }
+    
+    function askAI() {
+        const question = document.getElementById("aiQuestion").value;
+        
+        fetch("/ai-property-advisor/{{ property.id }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: "question=" + question
+        })
+        .then(res => res.json())
+        .then(data => {
+            const aiAnswer = document.getElementById("aiAnswer");
+            const aiAnswerText = document.getElementById("aiAnswerText");
+            
+            aiAnswer.classList.remove("d-none");
+            aiAnswerText.textContent = data.answer;
+        })
+        .catch(error => {
+            console.error('Error asking AI:', error);
+            alert('Failed to get AI response. Please try again.');
+        });
+    }
+    
+    function clearAIQuestion() {
+        document.getElementById("aiQuestion").value = "";
+        document.getElementById("aiQuestion").focus();
+    }
+    
+    function addToCompare(propertyId) {
+        // Implementation for compare functionality
+        console.log('Adding to compare:', propertyId);
+    }
+    
+    function openInquiryModal(propertyId, propertyTitle, propertyLocation) {
+        console.log('Opening inquiry for property:', propertyId);
+    }
+</script>
+
+<!-- Safe Chart.js for Analytics (Static Data Only) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Price Trend Chart - Static Safe Data
+    const priceTrendCtx = document.getElementById('priceTrendChart');
+    if (priceTrendCtx) {
+        new Chart(priceTrendCtx, {
+            type: 'line',
+            data: {
+                labels: ['2023', '2024', '2025', '2026'],
+                datasets: [{
+                    label: 'Price Trend (₹ Lakhs)',
+                    data: [85, 92, 100, 108],
+                    borderColor: 'rgb(75, 192, 192)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+    
+    // Market Comparison Chart - Static Safe Data
+    const marketCtx = document.getElementById('marketChart');
+    if (marketCtx) {
+        new Chart(marketCtx, {
+            type: 'bar',
+            data: {
+                labels: ['This Property', 'Area Avg', 'City Avg', 'National Avg'],
+                datasets: [{
+                    label: 'Price per Sqft (₹)',
+                    data: [12000, 10500, 9800, 8500],
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.6)',
+                        'rgba(54, 162, 235, 0.6)',
+                        'rgba(255, 206, 86, 0.6)',
+                        'rgba(75, 192, 192, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+{% endblock %}

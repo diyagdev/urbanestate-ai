@@ -1,0 +1,400 @@
+{% extends "layout.html" %}
+
+{% block title %}Manage Users - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3">Manage Users</h1>
+                    <p class="text-muted">Manage all user accounts and permissions</p>
+                </div>
+                <a href="{{ url_for('main.admin_dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ users.total }}</h4>
+                            <p class="mb-0">Total Users</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ users.items|selectattr('role', 'equalto', 'Buyer')|list|length }}</h4>
+                            <p class="mb-0">Buyers</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-user fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ users.items|selectattr('role', 'equalto', 'Seller')|list|length }}</h4>
+                            <p class="mb-0">Sellers</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-home fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ users.items|selectattr('role', 'equalto', 'Agent')|list|length }}</h4>
+                            <p class="mb-0">Agents</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-briefcase fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">All Users</h5>
+                    <form method="GET" class="d-flex gap-2">
+                        <div class="input-group" style="width: 300px;">
+                            <input type="text" class="form-control" name="search" placeholder="Search users..." value="{{ current_search or '' }}">
+                            <button class="btn btn-outline-secondary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <select class="form-select" style="width: 150px;" name="role">
+                            <option value="">All Roles</option>
+                            <option value="Admin" {{ 'selected' if current_role == 'Admin' }}>Admin</option>
+                            <option value="Buyer" {{ 'selected' if current_role == 'Buyer' }}>Buyer</option>
+                            <option value="Seller" {{ 'selected' if current_role == 'Seller' }}>Seller</option>
+                            <option value="Agent" {{ 'selected' if current_role == 'Agent' }}>Agent</option>
+                            <option value="Investor" {{ 'selected' if current_role == 'Investor' }}>Investor</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        {% if current_role or current_search %}
+                        <a href="{{ url_for('main.admin_users') }}" class="btn btn-outline-secondary">Clear</a>
+                        {% endif %}
+                    </form>
+                </div>
+                <div class="card-body">
+                    {% if users.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Joined Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users.items %}
+                                <tr data-role="{{ user.role }}" data-name="{{ user.name.lower() }}" data-email="{{ user.email.lower() }}">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                                {{ user.name[0].upper() }}
+                                            </div>
+                                            <div>
+                                                <strong>{{ user.name }}</strong>
+                                                {% if user.phone %}
+                                                <br><small class="text-muted">{{ user.phone }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ user.email }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 
+                                            'danger' if user.role == 'Admin'
+                                            else 'primary' if user.role == 'Buyer'
+                                            else 'success' if user.role == 'Seller'
+                                            else 'info' if user.role == 'Agent'
+                                            else 'warning' if user.role == 'Investor'
+                                            else 'secondary'
+                                        }}">
+                                            {{ user.role }}
+                                        </span>
+                                    </td>
+                                    <td>{{ user.created_at.strftime('%b %d, %Y') }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if user.is_active else 'secondary' }}">
+                                            {{ 'Active' if user.is_active else 'Inactive' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="{{ url_for('main.admin_user_detail', user_id=user.id) }}" class="btn btn-outline-primary" title="View">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <button class="btn btn-outline-{{ 'warning' if user.is_active else 'success' }}" 
+                                                    onclick="toggleUserStatus({{ user.id }})" title="{{ 'Deactivate' if user.is_active else 'Activate' }}">
+                                                <i class="fas fa-{{ 'ban' if user.is_active else 'check' }}"></i>
+                                            </button>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" title="Change Role">
+                                                    <i class="fas fa-user-tag"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li><a class="dropdown-item" href="#" onclick="changeRole({{ user.id }}, 'Admin')">Admin</a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="changeRole({{ user.id }}, 'Buyer')">Buyer</a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="changeRole({{ user.id }}, 'Seller')">Seller</a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="changeRole({{ user.id }}, 'Agent')">Agent</a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="changeRole({{ user.id }}, 'Investor')">Investor</a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <h5>No users found</h5>
+                        <p class="text-muted">No users match your search criteria</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if users.pages > 1 %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <nav aria-label="Users pagination">
+                <ul class="pagination justify-content-center">
+                    {% if users.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('main.admin_users', page=users.prev_num) }}">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in users.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num != users.page %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('main.admin_users', page=page_num) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                            {% else %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                            {% endif %}
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if users.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('main.admin_users', page=users.next_num) }}">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- User Details Modal -->
+<div class="modal fade" id="userDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">User Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="userDetailsContent">
+                    <!-- User details will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Search functionality
+    const searchInput = document.getElementById('userSearch');
+    const roleFilter = document.getElementById('roleFilter');
+    const tableRows = document.querySelectorAll('#usersTable tbody tr');
+    
+    function filterTable() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const selectedRole = roleFilter.value.toLowerCase();
+        
+        tableRows.forEach(row => {
+            const name = row.dataset.name;
+            const email = row.dataset.email;
+            const role = row.dataset.role;
+            
+            const matchesSearch = name.includes(searchTerm) || email.includes(searchTerm);
+            const matchesRole = !selectedRole || role === selectedRole;
+            
+            row.style.display = matchesSearch && matchesRole ? '' : 'none';
+        });
+    }
+    
+    searchInput.addEventListener('input', filterTable);
+    roleFilter.addEventListener('change', filterTable);
+});
+
+function viewUser(userId) {
+    // Load user details into modal
+    fetch(`/api/admin/user/${userId}`)
+        .then(response => response.json())
+        .then(data => {
+            const content = `
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <div class="avatar-lg bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 120px; height: 120px;">
+                            ${data.name[0].toUpperCase()}
+                        </div>
+                        <h5>${data.name}</h5>
+                        <span class="badge bg-primary">${data.role}</span>
+                    </div>
+                    <div class="col-md-8">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th>Email:</th>
+                                <td>${data.email || 'Not provided'}</td>
+                            </tr>
+                            <tr>
+                                <th>Phone:</th>
+                                <td>${data.phone || 'Not provided'}</td>
+                            </tr>
+                            <tr>
+                                <th>Role:</th>
+                                <td><span class="badge bg-primary">${data.role || 'Not assigned'}</span></td>
+                            </tr>
+                            <tr>
+                                <th>Status:</th>
+                                <td><span class="badge bg-${data.is_active ? 'success' : 'secondary'}">${data.is_active ? 'Active' : 'Inactive'}</span></td>
+                            </tr>
+                            <tr>
+                                <th>Joined:</th>
+                                <td>${new Date(data.created_at).toLocaleDateString()}</td>
+                            </tr>
+                            <tr>
+                                <th>Last Updated:</th>
+                                <td>${new Date(data.updated_at).toLocaleDateString()}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            `;
+            document.getElementById('userDetailsContent').innerHTML = content;
+            new bootstrap.Modal(document.getElementById('userDetailsModal')).show();
+        })
+        .catch(error => {
+            console.error('Error loading user details:', error);
+            alert('Failed to load user details');
+        });
+}
+
+function toggleUserStatus(userId) {
+    if (confirm('Are you sure you want to toggle this user\'s status?')) {
+        fetch(`/api/admin/user/${userId}/toggle`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Failed to update user status');
+            }
+        })
+        .catch(error => {
+            console.error('Error toggling user status:', error);
+            alert('Failed to update user status');
+        });
+    }
+}
+
+function changeRole(userId, newRole) {
+    if (confirm(`Are you sure you want to change this user's role to ${newRole}?`)) {
+        fetch(`/api/admin/user/${userId}/change-role`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ role: newRole })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Failed to change user role');
+            }
+        })
+        .catch(error => {
+            console.error('Error changing user role:', error);
+            alert('Failed to change user role');
+        });
+    }
+}
+</script>
+{% endblock %}

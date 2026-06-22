@@ -1,0 +1,363 @@
+{% extends "layout.html" %}
+
+{% block title %}Add Property - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Add New Property</h1>
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Property Information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('main.add_property') }}">
+                        <!-- Basic Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="mb-3">Basic Information</h6>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Property Title *</label>
+                                <input type="text" class="form-control" name="title" required
+                                       placeholder="e.g., Spacious 3BHK Apartment in Mumbai">
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" name="description" rows="4"
+                                          placeholder="Describe your property in detail..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Location Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="mb-3">Location Information</h6>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Country *</label>
+                                <select class="form-select" name="country" required>
+                                    <option value="India" selected>India</option>
+                                    <option value="United States">United States</option>
+                                    <option value="United Kingdom">United Kingdom</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">State *</label>
+                                <select class="form-select" name="state" required>
+                                    <option value="">Select State</option>
+                                    <option value="Maharashtra">Maharashtra</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="Karnataka">Karnataka</option>
+                                    <option value="Telangana">Telangana</option>
+                                    <option value="Tamil Nadu">Tamil Nadu</option>
+                                    <option value="Gujarat">Gujarat</option>
+                                    <option value="West Bengal">West Bengal</option>
+                                    <option value="Rajasthan">Rajasthan</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">City *</label>
+                                <select class="form-select" name="city" required>
+                                    <option value="">Select City</option>
+                                    <option value="Mumbai">Mumbai</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="Bangalore">Bangalore</option>
+                                    <option value="Hyderabad">Hyderabad</option>
+                                    <option value="Pune">Pune</option>
+                                    <option value="Chennai">Chennai</option>
+                                    <option value="Kolkata">Kolkata</option>
+                                    <option value="Ahmedabad">Ahmedabad</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Locality</label>
+                                <input type="text" class="form-control" name="locality"
+                                       placeholder="e.g., Bandra West">
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Full Address *</label>
+                                <textarea class="form-control" name="full_address" rows="2" required
+                                          placeholder="Complete address including street, area, landmark"></textarea>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Latitude</label>
+                                <input type="number" step="any" class="form-control" name="latitude"
+                                       placeholder="19.0760">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Longitude</label>
+                                <input type="number" step="any" class="form-control" name="longitude"
+                                       placeholder="72.8777">
+                            </div>
+                        </div>
+
+                        <!-- Property Details -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="mb-3">Property Details</h6>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Property Type *</label>
+                                <select class="form-select" name="property_type" required>
+                                    <option value="">Select Type</option>
+                                    <option value="House">House</option>
+                                    <option value="Apartment">Apartment</option>
+                                    <option value="Condo">Condo</option>
+                                    <option value="Villa">Villa</option>
+                                    <option value="Commercial">Commercial</option>
+                                    <option value="Land">Land</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">BHK *</label>
+                                <select class="form-select" name="bhk" required>
+                                    <option value="">Select BHK</option>
+                                    <option value="1">1 BHK</option>
+                                    <option value="2">2 BHK</option>
+                                    <option value="3">3 BHK</option>
+                                    <option value="4">4 BHK</option>
+                                    <option value="5">5 BHK</option>
+                                    <option value="6">6+ BHK</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Bathrooms *</label>
+                                <select class="form-select" name="bath" required>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4+</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Area (sqft) *</label>
+                                <input type="number" class="form-control" name="area_sqft" required
+                                       placeholder="1200">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Year Built</label>
+                                <input type="number" class="form-control" name="year_built"
+                                       placeholder="2020" min="1900" max="{{ current_year }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Floor</label>
+                                <input type="text" class="form-control" name="floor"
+                                       placeholder="e.g., 3rd floor">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Furnishing</label>
+                                <select class="form-select" name="furnishing">
+                                    <option value="">Select Furnishing</option>
+                                    <option value="Unfurnished">Unfurnished</option>
+                                    <option value="Semi-Furnished">Semi-Furnished</option>
+                                    <option value="Fully-Furnished">Fully-Furnished</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Parking</label>
+                                <input type="text" class="form-control" name="parking"
+                                       placeholder="e.g., 2 cars">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Balcony</label>
+                                <input type="text" class="form-control" name="balcony"
+                                       placeholder="e.g., 2 balconies">
+                            </div>
+                        </div>
+
+                        <!-- Pricing -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="mb-3">Pricing</h6>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Price (USD) *</label>
+                                <input type="number" step="0.01" class="form-control" name="price" required
+                                       placeholder="500000">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Expected Price per sqft</label>
+                                <input type="number" step="0.01" class="form-control" readonly
+                                       placeholder="Will be calculated automatically">
+                            </div>
+                        </div>
+
+                        <!-- Amenities -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="mb-3">Amenities</h6>
+                                <textarea class="form-control" name="amenities" rows="3"
+                                          placeholder="List amenities separated by commas (e.g., Swimming Pool, Gym, Parking, Security, Garden)"></textarea>
+                                <div class="form-text">Enter amenities separated by commas</div>
+                            </div>
+                        </div>
+
+                        <!-- Property Images -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="mb-3">Property Images</h6>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Main Property Image</label>
+                                        <input type="file"
+                                               name="main_image"
+                                               class="form-control"
+                                               accept="image/*">
+                                        <div class="form-text">Upload the main featured image for your property</div>
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Property Gallery</label>
+                                        <input type="file"
+                                               name="gallery_images"
+                                               class="form-control"
+                                               multiple
+                                               accept="image/*">
+                                        <div class="form-text">Upload multiple images for the property gallery (hold Ctrl/Cmd to select multiple)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times"></i> Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Add Property
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Tips -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Tips for Listing</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6><i class="fas fa-camera text-primary"></i> Photos Matter</h6>
+                        <p class="text-muted small">Properties with good photos get 3x more views</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6><i class="fas fa-tag text-success"></i> Competitive Pricing</h6>
+                        <p class="text-muted small">Research similar properties in your area</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6><i class="fas fa-info-circle text-info"></i> Detailed Description</h6>
+                        <p class="text-muted small">Include all features and unique selling points</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6><i class="fas fa-map-marker-alt text-warning"></i> Accurate Location</h6>
+                        <p class="text-muted small">Provide exact address for better visibility</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Property Stats -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Market Insights</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Avg. Price per sqft</span>
+                            <strong>$450</strong>
+                        </div>
+                        <div class="progress" style="height: 5px;">
+                            <div class="progress-bar" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Properties in area</span>
+                            <strong>156</strong>
+                        </div>
+                        <div class="progress" style="height: 5px;">
+                            <div class="progress-bar bg-success" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Avg. time on market</span>
+                            <strong>45 days</strong>
+                        </div>
+                        <div class="progress" style="height: 5px;">
+                            <div class="progress-bar bg-warning" style="width: 45%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-calculate price per sqft
+    const priceInput = document.querySelector('input[name="price"]');
+    const areaInput = document.querySelector('input[name="area_sqft"]');
+    const pricePerSqftInput = document.querySelectorAll('input[name="price"]')[1];
+
+    function calculatePricePerSqft() {
+        const price = parseFloat(priceInput.value) || 0;
+        const area = parseFloat(areaInput.value) || 0;
+        
+        if (price > 0 && area > 0) {
+            const pricePerSqft = price / area;
+            pricePerSqftInput.value = pricePerSqft.toFixed(2);
+        } else {
+            pricePerSqftInput.value = '';
+        }
+    }
+
+    priceInput.addEventListener('input', calculatePricePerSqft);
+    areaInput.addEventListener('input', calculatePricePerSqft);
+
+    // Form validation
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const requiredFields = form.querySelectorAll('[required]');
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                isValid = false;
+                field.classList.add('is-invalid');
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+
+        if (!isValid) {
+            e.preventDefault();
+            alert('Please fill in all required fields');
+        }
+    });
+});
+</script>
+{% endblock %}

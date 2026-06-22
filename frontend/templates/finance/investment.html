@@ -1,0 +1,226 @@
+{% extends "layout.html" %}
+
+{% block title %}Investment Projection - Finance Advisor - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/finance">Finance Advisor</a></li>
+                    <li class="breadcrumb-item active">Investment Projection</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Investment Projection</h1>
+                <span class="badge bg-info">ROI Calculator</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Investment Calculator Form -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line"></i> Project Your Investment
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="investmentCalculator">
+                        <div class="mb-3">
+                            <label for="propertyPrice" class="form-label">Property Price (₹)</label>
+                            <input type="number" class="form-control" id="propertyPrice" 
+                                   placeholder="5000000" min="100000" step="100000">
+                        </div>
+                        <div class="mb-3">
+                            <label for="investmentYears" class="form-label">Investment Period (Years)</label>
+                            <input type="number" class="form-control" id="investmentYears" 
+                                   placeholder="5" min="1" max="20">
+                        </div>
+                        <div class="mb-3">
+                            <label for="expectedGrowth" class="form-label">Expected Annual Growth (%)</label>
+                            <input type="number" class="form-control" id="expectedGrowth" 
+                                   placeholder="8" min="1" max="20" step="0.5">
+                        </div>
+                        <div class="mb-3">
+                            <label for="rentalIncome" class="form-label">Monthly Rental Income (₹)</label>
+                            <input type="number" class="form-control" id="rentalIncome" 
+                                   placeholder="20000" min="0" step="1000">
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-info" onclick="calculateInvestment()">
+                                <i class="fas fa-chart-line"></i> Project Investment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Investment Results -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line"></i> Investment Results
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="investmentResult" style="display: none;">
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">Future Property Value</h6>
+                            <div class="h3 text-info">₹<span id="futureValue">0</span></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Initial Investment</small>
+                            <div class="h5">₹<span id="initialInvestment">0</span></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Total Rental Income</small>
+                            <div class="h5 text-success">₹<span id="totalRentalIncome">0</span></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Capital Gains</small>
+                            <div class="h5 text-warning">₹<span id="capitalGains">0</span></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Total Returns</small>
+                            <div class="h5 text-success">₹<span id="totalReturns">0</span></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Return Percentage</small>
+                            <div class="h5 text-info"><span id="returnPercentage">0</span>%</div>
+                        </div>
+                    </div>
+                    <div id="investmentPlaceholder" class="text-center text-muted">
+                        <i class="fas fa-chart-line fa-3x mb-3"></i>
+                        <p>Enter investment details and click Project Investment to see results</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Investment Chart -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line"></i> Property Value Projection Chart
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="roiChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculateInvestment() {
+    const propertyPrice = parseFloat(document.getElementById('propertyPrice').value) || 0;
+    const years = parseFloat(document.getElementById('investmentYears').value) || 5;
+    const growthRate = parseFloat(document.getElementById('expectedGrowth').value) || 8;
+    const monthlyRent = parseFloat(document.getElementById('rentalIncome').value) || 0;
+
+    if (propertyPrice <= 0 || years <= 0) {
+        alert('Please enter valid investment details');
+        return;
+    }
+
+    // Calculate future property value
+    const futureValue = propertyPrice * Math.pow(1 + (growthRate / 100), years);
+    const capitalGains = futureValue - propertyPrice;
+    
+    // Calculate total rental income
+    const totalRentalIncome = monthlyRent * 12 * years;
+    
+    // Calculate total returns
+    const totalReturns = capitalGains + totalRentalIncome;
+    const returnPercentage = (totalReturns / propertyPrice) * 100;
+
+    // Update results
+    document.getElementById('futureValue').textContent = Math.round(futureValue).toLocaleString();
+    document.getElementById('initialInvestment').textContent = Math.round(propertyPrice).toLocaleString();
+    document.getElementById('totalRentalIncome').textContent = Math.round(totalRentalIncome).toLocaleString();
+    document.getElementById('capitalGains').textContent = Math.round(capitalGains).toLocaleString();
+    document.getElementById('totalReturns').textContent = Math.round(totalReturns).toLocaleString();
+    document.getElementById('returnPercentage').textContent = returnPercentage.toFixed(1);
+
+    // Show results, hide placeholder
+    document.getElementById('investmentResult').style.display = 'block';
+    document.getElementById('investmentPlaceholder').style.display = 'none';
+
+    // Update chart
+    updateROIChart(propertyPrice, years, growthRate);
+}
+
+function updateROIChart(initialPrice, years, growthRate) {
+    const ctx = document.getElementById('roiChart');
+    
+    if (window.roiChartInstance) {
+        window.roiChartInstance.destroy();
+    }
+
+    // Generate data points for the chart
+    const labels = ['Year 0'];
+    const data = [initialPrice];
+    
+    for (let i = 1; i <= years; i++) {
+        labels.push(`Year ${i}`);
+        data.push(initialPrice * Math.pow(1 + (growthRate / 100), i));
+    }
+
+    window.roiChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Property Value',
+                data: data,
+                borderColor: '#17a2b8',
+                backgroundColor: 'rgba(23, 162, 184, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top'
+                },
+                title: {
+                    display: true,
+                    text: `Property Value Projection (${growthRate}% Annual Growth)`
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Value: ₹' + Math.round(context.raw).toLocaleString();
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

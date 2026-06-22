@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>Explore Localities</h2>
+
+<div class="row mt-4">
+
+{% for city, count in cities %}
+
+<div class="col-md-4 mb-3">
+
+<div class="card shadow-sm">
+
+<div class="card-body">
+
+<h5>{{ city }}</h5>
+
+<p>{{ count }} properties available</p>
+
+<a href="/locality/{{ city }}" class="btn btn-primary btn-sm">
+View Locality
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+{% endblock %}

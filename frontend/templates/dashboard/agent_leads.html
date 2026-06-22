@@ -1,0 +1,257 @@
+{% extends "layout.html" %}
+
+{% block title %}Agent Leads - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-3">Lead Management</h1>
+                    <p class="lead text-muted">
+                        Manage and respond to property inquiries from potential buyers.
+                    </p>
+                </div>
+                <div>
+                    <span class="badge bg-primary">{{ leads|length }} Total Leads</span>
+                    <span class="badge bg-success">{{ leads|selectattr('status', 'Pending')|length }} Pending</span>
+                    <span class="badge bg-warning">{{ leads|selectattr('status', 'Replied')|length }} Replied</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leads Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Property Inquiries</h5>
+                </div>
+                <div class="card-body">
+                    {% if leads %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Property</th>
+                                        <th>Buyer Name</th>
+                                        <th>Contact</th>
+                                        <th>Message</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for lead in leads %}
+                                    <tr>
+                                        <td>
+                                            <a href="{{ url_for('main.property_detail', property_id=lead.property.id) }}" class="text-decoration-none">
+                                                <strong>{{ lead.property.title }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ lead.property.city }}</small>
+                                            </a>
+                                        </td>
+                                        <td>{{ lead.name }}</td>
+                                        <td>
+                                            <div>
+                                                <i class="fas fa-envelope text-muted"></i> {{ lead.email }}
+                                                <br>
+                                                {% if lead.phone %}
+                                                <i class="fas fa-phone text-muted"></i> {{ lead.phone }}
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="message-preview">
+                                                {{ lead.message[:100] }}{% if lead.message|length > 100 %}...{% endif %}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {% if lead.status == 'Pending' %}
+                                                <span class="badge bg-danger">Pending</span>
+                                            {% else %}
+                                                <span class="badge bg-success">Replied</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ lead.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        <td>
+                                            {% if lead.status == 'Pending' %}
+                                                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#replyModal{{ lead.id }}">
+                                                    <i class="fas fa-reply"></i> Reply
+                                                </button>
+                                            {% else %}
+                                                <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#viewReplyModal{{ lead.id }}">
+                                                    <i class="fas fa-eye"></i> View Reply
+                                                </button>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No leads yet</h4>
+                            <p class="text-muted">
+                                Property inquiries from buyers will appear here.
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reply Modal -->
+{% for lead in leads %}
+{% if lead.status == 'Pending' %}
+<div class="modal fade" id="replyModal{{ lead.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Reply to {{ lead.name }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('main.reply_inquiry', lead_id=lead.id) }}">
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="text-primary">Property: {{ lead.property.title }}</h6>
+                            <p class="text-muted">{{ lead.property.city }}, {{ lead.property.state }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Buyer Name</label>
+                            <input type="text" class="form-control" value="{{ lead.name }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" value="{{ lead.email }}" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <label class="form-label">Original Message</label>
+                            <textarea class="form-control" rows="4" readonly>{{ lead.message }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <label class="form-label">Your Reply</label>
+                            <textarea name="reply_message" class="form-control" rows="4" placeholder="Enter your response to the buyer..." required></textarea>
+                            <div class="form-text">
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle"></i> 
+                                    Connect with a property advisor to discuss investment potential, locality insights, and financing options.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Send Reply
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- View Reply Modal -->
+{% if lead.status == 'Replied' %}
+<div class="modal fade" id="viewReplyModal{{ lead.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Reply to {{ lead.name }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <h6 class="text-primary">Property: {{ lead.property.title }}</h6>
+                        <p class="text-muted">{{ lead.property.city }}, {{ lead.property.state }}</p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Buyer Name</label>
+                        <input type="text" class="form-control" value="{{ lead.name }}" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" value="{{ lead.email }}" readonly>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <label class="form-label">Original Message</label>
+                        <textarea class="form-control" rows="4" readonly>{{ lead.message }}</textarea>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <label class="form-label">Agent Reply</label>
+                        <textarea class="form-control" rows="4" readonly>{{ lead.reply_message }}</textarea>
+                        <div class="form-text">
+                            <small class="text-muted">
+                                Replied on: {{ lead.replied_at.strftime('%Y-%m-%d %H:%M') if lead.replied_at }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+
+<style>
+.message-preview {
+    max-width: 300px;
+    line-height: 1.4;
+}
+
+.table th {
+    border-top: 2px solid #007bff;
+    font-weight: 600;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.modal-header {
+    border-bottom: none;
+}
+
+.modal-title {
+    font-weight: 600;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+</style>
+{% endblock %}

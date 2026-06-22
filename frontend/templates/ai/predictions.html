@@ -1,0 +1,192 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>AI Market Prediction Dashboard</h2>
+<p>Data-driven insights into real estate market trends.</p>
+
+<div class="row mt-4">
+
+<div class="col-md-6">
+<div class="card p-3">
+<h5>Top Growth Cities</h5>
+
+<ul>
+{% for city in predictions.top_growth %}
+<li>{{ city.city }} — {{ city.growth }} projected growth</li>
+{% endfor %}
+</ul>
+
+</div>
+</div>
+
+<div class="col-md-6">
+<div class="card p-3">
+<h5>Best Rental Yield Markets</h5>
+
+<ul>
+{% for city in predictions.rental_leaders %}
+<li>{{ city.city }} — {{ city.yield }}</li>
+{% endfor %}
+</ul>
+
+</div>
+</div>
+
+</div>
+
+<div class="card p-3 mt-4">
+<h5>Investment Score Ranking</h5>
+
+<table class="table">
+
+<thead>
+<tr>
+<th>City</th>
+<th>Score</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for city in predictions.investment_rank %}
+
+<tr>
+<td>{{ city.city }}</td>
+<td>{{ city.score }}/10</td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+</table>
+
+</div>
+
+<div class="card p-3 mt-4">
+
+<h5>Market Signal</h5>
+
+<p>{{ predictions.market_signal }}</p>
+
+</div>
+
+<!-- Market Trend Chart -->
+<div class="mt-4">
+    <canvas id="trendChart" height="100"></canvas>
+</div>
+
+<!-- Additional Charts Row -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>City Comparison</h5>
+            <canvas id="cityChart" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>Investment Distribution</h5>
+            <canvas id="investmentChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Existing Market Trend Chart
+new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+        labels: ['2024', '2025', '2026', '2027'],
+        datasets: [{
+            label: 'Market Growth',
+            data: [8, 10, 11.6, 13]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top'
+            },
+            title: {
+                display: true,
+                text: 'Market Growth Trend'
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: false,
+                ticks: {
+                    callback: function(value) {
+                        return value + '%';
+                    }
+                }
+            }
+        }
+    }
+});
+
+// City Comparison Chart
+new Chart(document.getElementById('cityChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Mumbai', 'Delhi', 'Bangalore', 'Pune', 'Hyderabad'],
+        datasets: [{
+            label: 'Growth Rate (%)',
+            data: [12, 10, 15, 13, 11],
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.6)',
+                'rgba(54, 162, 235, 0.6)',
+                'rgba(255, 206, 86, 0.6)',
+                'rgba(75, 192, 192, 0.6)',
+                'rgba(153, 102, 255, 0.6)'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top'
+            }
+        }
+    }
+});
+
+// Investment Distribution Chart
+new Chart(document.getElementById('investmentChart'), {
+    type: 'pie',
+    data: {
+        labels: ['Residential', 'Commercial', 'Retail', 'Industrial'],
+        datasets: [{
+            data: [45, 25, 20, 10],
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.8)',
+                'rgba(54, 162, 235, 0.8)',
+                'rgba(255, 206, 86, 0.8)',
+                'rgba(75, 192, 192, 0.8)'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true,
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,457 @@
+{% extends "layout.html" %}
+
+{% block title %}Interior Design Advisor - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="text-center">
+                <h1 class="h3 mb-3">Interior Design AI Advisor</h1>
+                <p class="text-muted">Get personalized interior design recommendations powered by AI</p>
+            </div>
+        </div>
+    </div>
+
+    {% if result %}
+        <!-- Results Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">Design Plan for {{ result.room_type }} - {{ result.style }}</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <!-- Left Column -->
+                            <div class="col-md-6">
+                                <!-- Furniture Recommendations -->
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Furniture Recommendations</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-unstyled">
+                                            {% for item in result.recommendations.furniture %}
+                                            <li class="mb-2">
+                                                <i class="fas fa-check-circle text-success me-2"></i>
+                                                {{ item }}
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <!-- Color Palette -->
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Color Palette</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex flex-wrap gap-2">
+                                            {% for color in result.recommendations.colors %}
+                                            <span class="badge bg-light text-dark px-3 py-2">
+                                                {{ color }}
+                                            </span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Column -->
+                            <div class="col-md-6">
+                                <!-- Lighting Setup -->
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Lighting Setup</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-unstyled">
+                                            {% for light in result.recommendations.lighting %}
+                                            <li class="mb-2">
+                                                <i class="fas fa-lightbulb text-warning me-2"></i>
+                                                {{ light }}
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <!-- Budget Range -->
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Budget Range</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            {{ result.recommendations.budget_range }}
+                                        </div>
+                                    </div>
+                                </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Estimated Cost -->
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Estimated Interior Cost</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <h4 class="text-primary mb-0">{{ result.recommendations.budget_range }}</h4>
+                                        <p class="text-muted mb-0">
+                                            For {{ result.area }} sqft {{ result.room_type.lower() }} with {{ result.budget }} budget
+                                        </p>
+                                    </div>
+                                    <div class="col-md-4 text-end">
+                                        <button onclick="window.print()" class="btn btn-outline-primary">
+                                            <i class="fas fa-print me-2"></i>Print Plan
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generate New Plan Button -->
+        <div class="row">
+            <div class="col-12 text-center">
+                <a href="/ai/interior-design" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-redo me-2"></i>Generate New Design Plan
+                </a>
+            </div>
+        </div>
+    {% else %}
+        <!-- Form Section -->
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0">Design Preferences</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="/ai/interior-design">
+                            <!-- Room Type -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Room Type</label>
+                                <div class="row">
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="room_type" id="living_room" value="Living Room" required>
+                                            <label class="form-check-label" for="living_room">
+                                                Living Room
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="room_type" id="bedroom" value="Bedroom">
+                                            <label class="form-check-label" for="bedroom">
+                                                Bedroom
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="room_type" id="kitchen" value="Kitchen">
+                                            <label class="form-check-label" for="kitchen">
+                                                Kitchen
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="room_type" id="bathroom" value="Bathroom">
+                                            <label class="form-check-label" for="bathroom">
+                                                Bathroom
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="room_type" id="office" value="Office">
+                                            <label class="form-check-label" for="office">
+                                                Office
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Design Style -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Design Style</label>
+                                <div class="row">
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="style" id="modern" value="Modern" required>
+                                            <label class="form-check-label" for="modern">
+                                                Modern
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="style" id="minimalist" value="Minimalist">
+                                            <label class="form-check-label" for="minimalist">
+                                                Minimalist
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="style" id="luxury" value="Luxury">
+                                            <label class="form-check-label" for="luxury">
+                                                Luxury
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="style" id="scandinavian" value="Scandinavian">
+                                            <label class="form-check-label" for="scandinavian">
+                                                Scandinavian
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="style" id="industrial" value="Industrial">
+                                            <label class="form-check-label" for="industrial">
+                                                Industrial
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="style" id="traditional" value="Traditional">
+                                            <label class="form-check-label" for="traditional">
+                                                Traditional
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Budget -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Budget</label>
+                                <div class="row">
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="budget" id="low" value="Low" required>
+                                            <label class="form-check-label" for="low">
+                                                Low
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="budget" id="medium" value="Medium">
+                                            <label class="form-check-label" for="medium">
+                                                Medium
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="budget" id="high" value="High">
+                                            <label class="form-check-label" for="high">
+                                                High
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Room Area -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Room Area (sqft)</label>
+                                <input type="number" name="area" min="1000" max="10000" step="100" required>
+                                <div class="form-text">Typical range:<br>1000 - 10000 sqft</div>
+                            </div>
+
+                            <!-- Alert Message -->
+<div id="validation-alert" class="alert alert-warning" style="display: none; margin-bottom: 20px;">
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    Please complete all fields before generating the design plan.
+</div>
+
+<!-- Submit Button -->
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-magic me-2"></i>Generate Design Plan
+                                </button>
+                                <a href="/ai/interior-design/report" class="btn btn-outline-primary btn-lg ms-2">
+                                    <i class="fas fa-download"></i> Download Interior Design Plan
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PDF Buttons - Only show when result exists -->
+        {% if result %}
+        <div class="text-center mt-3">
+            <a href="/pdf/interior?view=true" target="_blank" class="btn btn-outline-secondary mt-3">
+                👁 View Plan PDF
+            </a>
+            <a href="/pdf/interior" class="btn btn-primary mt-3">
+                📄 Download Plan PDF
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Features Section -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="text-center mb-4">
+                    <h3>AI-Powered Design Features</h3>
+                    <p class="text-muted">Our Interior Design Advisor provides comprehensive recommendations</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-couch fa-3x text-primary"></i>
+                        </div>
+                        <h5>Furniture Recommendations</h5>
+                        <p class="text-muted">Get personalized furniture suggestions based on your room size, style, and budget</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-palette fa-3x text-success"></i>
+                        </div>
+                        <h5>Color Palette</h5>
+                        <p class="text-muted">Discover perfect color combinations that match your design style preferences</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-lightbulb fa-3x text-warning"></i>
+                        </div>
+                        <h5>Lighting Setup</h5>
+                        <p class="text-muted">Optimize lighting solutions for functionality and ambiance in your space</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.card-header h5 {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.badge {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.form-check-label {
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    transition: background-color 0.2s;
+}
+
+.form-check-label:hover {
+    background-color: #f8f9fa;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+}
+
+@media print {
+    .btn {
+        display: none !important;
+    }
+    
+    .card {
+        break-inside: avoid;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form[action="/ai/interior-design"]');
+    const alertDiv = document.getElementById('validation-alert');
+    
+    form.addEventListener('submit', function(e) {
+        // Get form values
+        const roomType = form.querySelector('input[name="room_type"]:checked');
+        const style = form.querySelector('input[name="style"]:checked');
+        const budget = form.querySelector('input[name="budget"]:checked');
+        const area = form.querySelector('input[name="area"]').value.trim();
+        
+        // Validation
+        let isValid = true;
+        
+        if (!roomType) {
+            isValid = false;
+        }
+        if (!style) {
+            isValid = false;
+        }
+        if (!budget) {
+            isValid = false;
+        }
+        if (!area || area === '') {
+            isValid = false;
+        }
+        
+        // Show/hide alert
+        if (!isValid) {
+            e.preventDefault();
+            alertDiv.style.display = 'block';
+            // Scroll to alert
+            alertDiv.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            alertDiv.style.display = 'none';
+        }
+    });
+    
+    // Hide alert when user starts filling form
+    form.addEventListener('change', function() {
+        alertDiv.style.display = 'none';
+    });
+});
+</script>
+
+{% endblock %}

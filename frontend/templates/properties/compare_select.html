@@ -1,0 +1,584 @@
+{% extends "layout.html" %}
+
+{% block title %}Property Comparison - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="text-center">
+                <h1 class="h2 mb-3">Property Comparison</h1>
+                <p class="lead text-muted">
+                    Select up to 4 properties to compare side-by-side. Use filters to narrow down your choices and make informed decisions.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Filter Properties</h5>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-light btn-sm active" onclick="setView('grid')" id="grid-view-btn">
+                                <i class="fas fa-th"></i> Grid View
+                            </button>
+                            <button type="button" class="btn btn-light btn-sm" onclick="setView('list')" id="list-view-btn">
+                                <i class="fas fa-list"></i> List View
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('main.compare_properties') }}">
+                        <div class="row g-3">
+                            <!-- City Filter -->
+                            <div class="col-md-3">
+                                <label class="form-label">City</label>
+                                <select name="city" class="form-select">
+                                    <option value="">All Cities</option>
+                                    {% set cities = properties|map(attribute='city')|unique|list %}
+                                    {% for city in cities %}
+                                    <option value="{{ city }}" {% if request.args.get('city') == city %}selected{% endif %}>{{ city }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <!-- Property Type Filter -->
+                            <div class="col-md-3">
+                                <label class="form-label">Property Type</label>
+                                <select name="property_type" class="form-select">
+                                    <option value="">All Types</option>
+                                    {% set property_types = properties|map(attribute='property_type')|unique|list %}
+                                    {% for prop_type in property_types %}
+                                    <option value="{{ prop_type }}" {% if request.args.get('property_type') == prop_type %}selected{% endif %}>{{ prop_type }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <!-- BHK Filter -->
+                            <div class="col-md-3">
+                                <label class="form-label">BHK</label>
+                                <select name="bhk" class="form-select">
+                                    <option value="">All BHK</option>
+                                    {% set bhk_values = properties|map(attribute='bhk')|unique|list %}
+                                    {% for bhk in bhk_values %}
+                                    <option value="{{ bhk }}" {% if request.args.get('bhk') == bhk %}selected{% endif %}>{{ bhk }} BHK</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <!-- Price Range Filter -->
+                            <div class="col-md-3">
+                                <label class="form-label">Price Range</label>
+                                <select name="price_range" class="form-select">
+                                    <option value="">All Prices</option>
+                                    <option value="0-5000000" {% if request.args.get('price_range') == '0-5000000' %}selected{% endif %}>Under ₹5L</option>
+                                    <option value="5000000-10000000" {% if request.args.get('price_range') == '5000000-10000000' %}selected{% endif %}>₹5L - ₹1Cr</option>
+                                    <option value="10000000-20000000" {% if request.args.get('price_range') == '10000000-20000000' %}selected{% endif %}>₹1Cr - ₹2Cr</option>
+                                    <option value="20000000-50000000" {% if request.args.get('price_range') == '20000000-50000000' %}selected{% endif %}>₹2Cr - ₹5Cr</option>
+                                    <option value="50000000-100000000" {% if request.args.get('price_range') == '50000000-100000000' %}selected{% endif %}>Above ₹5Cr</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-filter"></i> Apply Filters
+                            </button>
+                            <a href="{{ url_for('main.compare_properties') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Clear Filters
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compare Selected Button -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-0">Available Properties ({{ properties|length }})</h5>
+                    <small class="text-muted">Select up to 4 properties to compare</small>
+                </div>
+                <div>
+                    <button class="btn btn-primary" onclick="compareSelected()" id="compare-selected-btn" disabled>
+                        <i class="fas fa-balance-scale"></i> Compare Selected (<span id="selected-count">0</span>/4)
+                    </button>
+                    <!-- PDF Buttons -->
+                    <div class="mt-2">
+                        <a href="/pdf/compare?view=true" target="_blank" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-eye"></i> View Comparison PDF
+                        </a>
+                        <a href="/pdf/compare" class="btn btn-primary btn-sm ms-2">
+                            <i class="fas fa-file-pdf"></i> Download Comparison PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grid View -->
+    <div id="grid-view" class="property-grid-container">
+        {% if properties %}
+            <div class="row">
+                {% for property in properties %}
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card property-card h-100">
+                            <!-- Property Image -->
+                            <div class="property-image">
+                                {% if property.main_image %}
+                                    <img src="{{ url_for('static', filename='images/property-placeholder.jpg') }}" 
+                                         alt="{{ property.title }}" 
+                                         class="card-img-top h-100 w-100 object-fit-cover">
+                                {% else %}
+                                    <div class="property-placeholder d-flex align-items-center justify-content-center h-100 w-100 bg-light">
+                                        <i class="fas fa-home fa-3x text-muted"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Property Badge -->
+                            <div class="property-badges">
+                                <div class="property-price-badge">
+                                    <span class="badge bg-primary">₹{{ "{:,.0f}".format(property.price or 0) }}</span>
+                                </div>
+                                <div class="property-status-badge">
+                                    <span class="badge bg-success">{{ property.status }}</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Property Details -->
+                            <div class="card-body">
+                                <h5 class="card-title">{{ property.title }}</h5>
+                                
+                                <!-- Location -->
+                                <p class="card-text text-muted mb-2">
+                                    <i class="fas fa-map-marker-alt"></i> 
+                                    {{ property.locality or property.city }}, {{ property.city }}
+                                </p>
+                                
+                                <!-- Property Features -->
+                                <div class="property-features mb-3">
+                                    {% if property.bhk %}
+                                        <span class="badge bg-light text-dark me-2">
+                                            <i class="fas fa-bed"></i> {{ property.bhk }} BHK
+                                        </span>
+                                    {% endif %}
+                                    {% if property.area_sqft %}
+                                        <span class="badge bg-light text-dark me-2">
+                                            <i class="fas fa-ruler-combined"></i> {{ "{:,.0f}".format(property.area_sqft or 0) }} sqft
+                                        </span>
+                                    {% endif %}
+                                    {% if property.property_type %}
+                                        <span class="badge bg-light text-dark">
+                                            {{ property.property_type }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Price -->
+                                <h4 class="text-primary mb-0">₹{{ "{:,.0f}".format(property.price or 0) }}</h4>
+                                
+                                <!-- Action Buttons -->
+                                <div class="d-flex gap-2">
+                                    <a href="{{ url_for('main.property_detail', property_id=property.id) }}" 
+                                       class="btn btn-primary btn-sm flex-fill">
+                                        <i class="fas fa-info-circle"></i> Details
+                                    </a>
+                                    <button class="btn btn-outline-primary btn-sm compare-btn" data-property-id="{{ property.id }}">
+                                        <i class="fas fa-balance-scale"></i> Compare
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No properties found</h4>
+                <p class="text-muted">
+                    Try adjusting your filters to see more properties.
+                </p>
+                <a href="{{ url_for('main.properties') }}" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Browse All Properties
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- List View -->
+    <div id="list-view" class="property-list-container" style="display: none;">
+        {% if properties %}
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="50">
+                                        <input type="checkbox" id="select-all-checkbox" onchange="toggleSelectAll()">
+                                    </th>
+                                    <th>Property Title</th>
+                                    <th>City</th>
+                                    <th>BHK</th>
+                                    <th>Area (sqft)</th>
+                                    <th>Price</th>
+                                    <th width="120">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for property in properties %}
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" class="property-checkbox" value="{{ property.id }}" onchange="handleCheckboxChange({{ property.id }}, this.checked)">
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('main.property_detail', property_id=property.id) }}" class="text-decoration-none">
+                                            <strong>{{ property.title }}</strong>
+                                        </a>
+                                    </td>
+                                    <td>{{ property.city }}</td>
+                                    <td>{{ property.bhk }} BHK</td>
+                                    <td>{{ "{:,.0f}".format(property.area_sqft or 0) }}</td>
+                                    <td class="text-primary fw-bold">₹{{ "{:,.0f}".format(property.price or 0) }}</td>
+                                    <td>
+                                        <button class="btn btn-outline-primary btn-sm" id="list-compare-btn-{{ property.id }}" disabled>
+                                            <i class="fas fa-balance-scale"></i> Compare
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No properties found</h4>
+                <p class="text-muted">
+                    Try adjusting your filters to see more properties.
+                </p>
+                <a href="{{ url_for('main.properties') }}" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Browse All Properties
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize compare functionality
+    let selectedProperties = [];
+    let currentView = 'grid';
+    
+    // Load selected properties from session
+    fetch('/compare/count')
+        .then(response => response.json())
+        .then(data => {
+            updateSelectedCount();
+        })
+        .catch(error => {
+            console.error('Error getting compare count:', error);
+        });
+    
+    // Attach event listeners to compare buttons
+    document.querySelectorAll(".compare-btn").forEach(btn => {
+        btn.addEventListener("click", function() {
+            const propertyId = parseInt(this.dataset.propertyId);
+            togglePropertySelection(propertyId);
+        });
+    });
+    
+    // View toggle functions
+    window.setView = function(view) {
+        currentView = view;
+        
+        if (view === 'grid') {
+            document.getElementById('grid-view').style.display = 'block';
+            document.getElementById('list-view').style.display = 'none';
+            document.getElementById('grid-view-btn').classList.add('active');
+            document.getElementById('list-view-btn').classList.remove('active');
+        } else {
+            document.getElementById('grid-view').style.display = 'none';
+            document.getElementById('list-view').style.display = 'block';
+            document.getElementById('list-view-btn').classList.add('active');
+            document.getElementById('grid-view-btn').classList.remove('active');
+        }
+        
+        // Update UI for both views
+        updateSelectedCount();
+        updateCompareButtons();
+        updateCheckboxes();
+        updateSession();
+    };
+    
+    // Handle property selection (shared between Grid and List views)
+    window.togglePropertySelection = function(propertyId) {
+        const index = selectedProperties.indexOf(propertyId);
+        
+        if (index > -1) {
+            // Property is selected, remove it
+            selectedProperties.splice(index, 1);
+        } else {
+            // Property is not selected, add it
+            if (selectedProperties.length >= 4) {
+                alert('You can compare up to 4 properties.');
+                return;
+            }
+            selectedProperties.push(propertyId);
+        }
+        
+        // Update UI for both views
+        updateSelectedCount();
+        updateCompareButtons();
+        updateCheckboxes();
+        updateSession();
+    };
+    
+    // Handle checkbox changes (List View)
+    window.handleCheckboxChange = function(propertyId, isChecked) {
+        const index = selectedProperties.indexOf(propertyId);
+        
+        if (isChecked && index === -1) {
+            if (selectedProperties.length >= 4) {
+                alert('You can compare up to 4 properties.');
+                event.target.checked = false;
+                return;
+            }
+            selectedProperties.push(propertyId);
+        } else if (!isChecked && index > -1) {
+            selectedProperties.splice(index, 1);
+        }
+        
+        // Update UI for both views
+        updateSelectedCount();
+        updateCompareButtons();
+        updateSession();
+    };
+    
+    // Toggle select all (List View)
+    window.toggleSelectAll = function() {
+        const selectAllCheckbox = document.getElementById('select-all-checkbox');
+        const checkboxes = document.querySelectorAll('.property-checkbox');
+        
+        checkboxes.forEach(checkbox => {
+            const propertyId = parseInt(checkbox.value);
+            checkbox.checked = selectAllCheckbox.checked;
+            
+            const index = selectedProperties.indexOf(propertyId);
+            if (selectAllCheckbox.checked && index === -1) {
+                if (selectedProperties.length >= 4) {
+                    alert('You can compare up to 4 properties.');
+                    selectAllCheckbox.checked = false;
+                    return;
+                }
+                selectedProperties.push(propertyId);
+            } else if (!selectAllCheckbox.checked && index > -1) {
+                selectedProperties.splice(index, 1);
+            }
+        });
+        
+        // Update UI for both views
+        updateSelectedCount();
+        updateCompareButtons();
+        updateCheckboxes();
+        updateSession();
+    };
+    
+    // Compare selected properties
+    window.compareSelected = function() {
+        if (selectedProperties.length < 2) {
+            alert('Please select at least 2 properties to compare.');
+            return;
+        }
+        
+        // Redirect to comparison result page with query parameters
+        const ids = selectedProperties.join(',');
+        window.location.href = '/compare/result?ids=' + ids;
+    };
+    
+    // Update compare button states (both Grid and List views)
+    function updateCompareButtons() {
+        selectedProperties.forEach(propertyId => {
+            updateCompareButton(propertyId, true);
+        });
+    }
+    
+    // Update compare button state (both Grid and List views)
+    function updateCompareButton(propertyId, isSelected) {
+        // Grid view button
+        const gridButton = document.querySelector(`[data-property-id="${propertyId}"]`);
+        if (gridButton) {
+            if (isSelected) {
+                gridButton.classList.remove('btn-outline-primary');
+                gridButton.classList.add('btn-success');
+                gridButton.innerHTML = '<i class="fas fa-check"></i> Added';
+                gridButton.disabled = true;
+            } else {
+                gridButton.classList.remove('btn-success');
+                gridButton.classList.add('btn-outline-primary');
+                gridButton.innerHTML = '<i class="fas fa-balance-scale"></i> Compare';
+                gridButton.disabled = false;
+            }
+        }
+        
+        // List view button
+        const listButton = document.getElementById(`list-compare-btn-${propertyId}`);
+        if (listButton) {
+            if (isSelected) {
+                listButton.classList.remove('btn-outline-primary');
+                listButton.classList.add('btn-success');
+                listButton.innerHTML = '<i class="fas fa-check"></i> Added';
+                listButton.disabled = true;
+            } else {
+                listButton.classList.remove('btn-success');
+                listButton.classList.add('btn-outline-primary');
+                listButton.innerHTML = '<i class="fas fa-balance-scale"></i> Compare';
+                listButton.disabled = false;
+            }
+        }
+    }
+    
+    // Update selected count
+    function updateSelectedCount() {
+        const countElement = document.getElementById('selected-count');
+        const compareButton = document.getElementById('compare-selected-btn');
+        
+        if (countElement) {
+            countElement.textContent = selectedProperties.length;
+        }
+        
+        if (compareButton) {
+            compareButton.disabled = selectedProperties.length < 2;
+        }
+        
+        // Update compare count badge in navigation
+        const navCountElement = document.getElementById('compare-count');
+        if (navCountElement) {
+            navCountElement.textContent = selectedProperties.length;
+            navCountElement.style.display = selectedProperties.length > 0 ? 'inline-block' : 'none';
+        }
+    }
+    
+    // Update checkboxes (List View)
+    function updateCheckboxes() {
+        const checkboxes = document.querySelectorAll('.property-checkbox');
+        checkboxes.forEach(checkbox => {
+            const propertyId = parseInt(checkbox.value);
+            checkbox.checked = selectedProperties.includes(propertyId);
+        });
+        
+        // Update select all checkbox
+        const selectAllCheckbox = document.getElementById('select-all-checkbox');
+        if (selectAllCheckbox) {
+            selectAllCheckbox.checked = checkboxes.length > 0 && 
+                Array.from(checkboxes).every(cb => selectedProperties.includes(parseInt(cb.value)));
+        }
+    }
+    
+    // Update session
+    function updateSession() {
+        // Clear session first
+        fetch('/compare/clear', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(() => {
+            // Add selected properties
+            selectedProperties.forEach(propertyId => {
+                fetch('/compare/add/' + propertyId, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+            });
+        });
+    }
+});
+</script>
+
+<style>
+.compare-selector {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    color: white;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.property-grid-container {
+    min-height: 400px;
+}
+
+.property-list-container {
+    min-height: 400px;
+}
+
+.property-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.property-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.compare-btn-added {
+    background-color: #28a745 !important;
+    border-color: #28a745 !important;
+    color: white !important;
+}
+
+.btn-group .btn.active {
+    background-color: #007bff;
+    border-color: #007bff;
+    color: white;
+}
+
+.table th {
+    border-top: 2px solid #007bff;
+    font-weight: 600;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.property-checkbox {
+    transform: scale(1.2);
+}
+
+#selected-count {
+    font-weight: bold;
+}
+
+.compare-count-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background-color: #dc3545;
+    color: white;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 12px;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

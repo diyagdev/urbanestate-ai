@@ -1,0 +1,621 @@
+{% extends "layout.html" %}
+
+{% block title %}Seller Dashboard - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<!-- Modern SaaS Dashboard -->
+<div class="container-fluid px-4 py-4">
+    
+    <!-- Hero Section with Gradient -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px;">
+                <div class="card-body text-white p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="h2 mb-2 fw-bold">Welcome back, {{ user.name }}!</h1>
+                            <p class="lead mb-0 opacity-90">Manage your listings and track performance</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex gap-2 justify-content-end">
+                                <a href="{{ url_for('main.add_property') }}" class="btn-primary-custom">
+                                    <i class="fas fa-plus me-2"></i>Add Property
+                                </a>
+                                <a href="{{ url_for('main.seller_inquiries') }}" class="btn btn-outline-light px-4 py-2 rounded-pill">
+                                    <i class="fas fa-envelope me-2"></i>View Inquiries
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card-kpi" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0 fw-bold">{{ my_properties|length }}</h4>
+                        <small class="mb-0">My Properties</small>
+                        <div class="mt-2">
+                            <span class="badge bg-light text-dark">+12%</span>
+                        </div>
+                    </div>
+                    <div class="align-self-center">
+                        <div class="icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card-kpi" style="background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0 fw-bold">{{ total_inquiries }}</h4>
+                        <small class="mb-0">Total Inquiries</small>
+                        <div class="mt-2">
+                            <span class="badge bg-light text-dark">+8%</span>
+                        </div>
+                    </div>
+                    <div class="align-self-center">
+                        <div class="icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card-kpi" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0 fw-bold">
+                            {{ my_properties|selectattr('status', 'equalto', 'Available')|list|length }}
+                        </h4>
+                        <small class="mb-0">Available</small>
+                        <div class="mt-2">
+                            <span class="badge bg-light text-dark">+5%</span>
+                        </div>
+                    </div>
+                    <div class="align-self-center">
+                        <div class="icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card-kpi" style="background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0 fw-bold">
+                            {{ my_properties|selectattr('status', 'equalto', 'Sold')|list|length }}
+                        </h4>
+                        <small class="mb-0">Sold</small>
+                        <div class="mt-2">
+                            <span class="badge bg-light text-dark">+3%</span>
+                        </div>
+                    </div>
+                    <div class="align-self-center">
+                        <div class="icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Analytics Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+                <div class="card-header bg-white border-0 p-4">
+                    <h5 class="section-title mb-0">Performance Analytics</h5>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Charts Section -->
+                    <div id="chartsSection">
+                        <div class="row">
+                            <!-- Inquiry Trend Chart -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card shadow-sm p-3" style="border-radius: 12px;">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="section-title mb-0">Inquiry Trend</h6>
+                                        <span class="badge bg-light text-dark">Last 7 Days</span>
+                                    </div>
+                                    <canvas id="trendChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <!-- Status Breakdown Chart -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card shadow-sm p-3" style="border-radius: 12px;">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="section-title mb-0">Status Breakdown</h6>
+                                        <span class="badge bg-light text-dark">Current</span>
+                                    </div>
+                                    <canvas id="statusChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Empty State -->
+                    <div id="emptyState" style="display:none; text-align:center; padding:40px;">
+                        <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No analytics yet</h5>
+                        <p class="text-muted">Add properties or wait for inquiries to see insights</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mini Insights Panel -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card p-3 shadow-sm" style="border-radius: 12px;">
+                <h6 class="section-title">Top Performing Property</h6>
+                <p class="mb-1">{{ my_properties[0].title if my_properties else "No data yet" }}</p>
+                <small class="text-muted">Most viewed / highest inquiries</small>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3 shadow-sm" style="border-radius: 12px;">
+                <h6 class="section-title">Recent Trend Insight</h6>
+                <p class="mb-1">Inquiries are {{ "increasing" if total_inquiries > 0 else "stable" }}</p>
+                <small class="text-muted">Based on last 7 days</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Clients Section -->
+    <div class="row mb-4">
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm p-3" style="border-radius: 16px;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="section-title mb-0">My Clients</h5>
+                    <a href="{{ url_for('main.seller_inquiries') }}" class="btn btn-sm btn-primary-custom">View All</a>
+                </div>
+                {% if inquiries %}
+                    {% for inquiry in inquiries[:5] %}
+                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                        <div>
+                            <strong>{{ inquiry.name or "Buyer" }}</strong><br>
+                            <small class="text-muted">{{ inquiry.email or "No email" }}</small>
+                        </div>
+                        <div>
+                            <span class="badge bg-warning">{{ inquiry.status }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No clients yet</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Additional Small Enhancement -->
+        <div class="col-lg-8 mb-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card p-3 shadow-sm" style="border-radius: 12px;">
+                        <h6 class="text-muted mb-2">Total Clients</h6>
+                        <h4 class="fw-bold text-primary">{{ inquiries|length }}</h4>
+                        <small class="text-muted">All time buyers</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card p-3 shadow-sm" style="border-radius: 12px;">
+                        <h6 class="text-muted mb-2">Active Deals</h6>
+                        <h4 class="fw-bold text-success">{{ inquiries|selectattr("status","equalto","Pending")|list|length }}</h4>
+                        <small class="text-muted">Pending responses</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Recent Properties -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="section-title mb-0">Recent Properties</h5>
+                    <a href="/seller/properties" class="btn-primary-custom btn-sm">
+                        <i class="fas fa-eye me-1"></i> View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if my_properties %}
+                    <div class="list-group list-group-flush">
+                        {% for property in my_properties[:5] %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ property.title }}</h6>
+                                    <p class="mb-1 text-muted small">{{ property.address }}, {{ property.city }}</p>
+                                    <div class="d-flex gap-2">
+                                        <span class="badge bg-{{ 
+                                            'success' if property.status == 'Available' 
+                                            else 'warning' if property.status == 'Pending'
+                                            else 'info' if property.status == 'Sold'
+                                            else 'secondary' 
+                                        }}">
+                                            {{ property.status }}
+                                        </span>
+                                        <span class="badge bg-primary">{{ property.property_type }}</span>
+                                        <span class="badge bg-info">₹{{ "{:,.0f}".format(property.price or 0) }}</span>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <a href="{{ url_for('main.property_detail', property_id=property.id) }}" 
+                                       class="btn btn-outline-primary btn-sm">View</a>
+                                    <a href="{{ url_for('main.edit_property', property_id=property.id) }}" 
+                                       class="btn btn-outline-secondary btn-sm">Edit</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                        <h5>No properties listed yet</h5>
+                        <p class="text-muted">Start by adding your first property to the marketplace</p>
+                        <a href="{{ url_for('main.add_property') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Your First Property
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 2-Column Grid Layout -->
+    <div class="row mt-4">
+        <!-- LEFT COLUMN -->
+        <div class="col-md-6">
+            <!-- Recent Activity -->
+            <div class="card shadow-sm p-3 mb-3">
+                <h5 class="mb-3">Recent Activity</h5>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>New inquiry received</span>
+                    <small class="text-muted">2 hours ago</small>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Property viewed 10 times</span>
+                    <small class="text-muted">Today</small>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <span>Profile updated</span>
+                    <small class="text-muted">Yesterday</small>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card shadow-sm p-3">
+                <h5 class="mb-3">Quick Actions</h5>
+
+                <a href="{{ url_for('main.add_property') }}" class="btn btn-primary-custom w-100 mb-2">+ Add New Property</a>
+                <a href="{{ url_for('main.seller_inquiries') }}" class="btn btn-outline-primary w-100 mb-2">View Inquiries</a>
+                <a href="{{ url_for('main.seller_dashboard') }}" class="btn btn-outline-secondary w-100">Refresh Dashboard</a>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="col-md-6">
+            <!-- Clients -->
+            <div class="card shadow-sm p-3 mb-3">
+                <h5 class="mb-3">Recent Clients</h5>
+
+                {% if inquiries %}
+                    {% for inquiry in inquiries[:5] %}
+                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                        <div>
+                            <strong>{{ inquiry.name or "Buyer" }}</strong><br>
+                            <small class="text-muted">{{ inquiry.email or "No email" }}</small>
+                        </div>
+                        <span class="badge bg-warning">{{ inquiry.status }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No clients yet</p>
+                {% endif %}
+            </div>
+
+            <!-- Insights -->
+            <div class="card shadow-sm p-3">
+                <h5 class="mb-3">Insights</h5>
+
+                <p>📈 Listings are {{ "active" if available > 0 else "inactive" }}</p>
+                <p>💬 You have {{ total_inquiries }} total inquiries</p>
+                <p>🏆 Top category: Residential</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Performance Overview -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+                <div class="card-header bg-white border-0 p-4">
+                    <h5 class="section-title mb-0">Performance Overview</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <div class="card p-3 text-center shadow-sm">
+                                <h3 class="text-primary fw-bold mb-2">{{ my_properties|length }}</h3>
+                                <small>Total Listings</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card p-3 text-center shadow-sm">
+                                <h3 class="text-success fw-bold mb-2">{{ total_inquiries }}</h3>
+                                <small>Total Inquiries</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card p-3 text-center shadow-sm">
+                                <h3 class="text-warning fw-bold mb-2">
+                                    {{ my_properties|selectattr('status', 'equalto', 'Available')|list|length }}
+                                </h3>
+                                <small>Available</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card p-3 text-center shadow-sm">
+                                <h3 class="text-info fw-bold mb-2">
+                                    {{ my_properties|selectattr('status', 'equalto', 'Sold')|list|length }}
+                                </h3>
+                                <small>Sold</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom CSS for Enhanced SaaS Dashboard -->
+<style>
+body {
+    background: #f5f7fb;
+}
+
+.card {
+    border-radius: 14px;
+}
+
+.hover-lift {
+    transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15) !important;
+}
+
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    transition: 0.2s;
+}
+
+.list-group-item {
+    transition: all 0.3s ease;
+}
+
+.list-group-item:hover {
+    background-color: #e9ecef !important;
+}
+
+/* Standardized KPI Cards */
+.card-kpi {
+    border-radius: 16px;
+    padding: 20px;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.card-kpi:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.card-kpi .icon {
+    font-size: 22px;
+    opacity: 0.8;
+}
+
+.card-kpi small {
+    opacity: 0.8;
+}
+
+/* Standardized Button Style */
+.btn-primary-custom {
+    border-radius: 25px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.btn-primary-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+/* Standardized Section Headers */
+.section-title {
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+/* Subtle Animation */
+.card, .card-kpi {
+    animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Fixed Spacing */
+.container-fluid {
+    padding: 20px 30px;
+}
+
+.row {
+    margin-bottom: 20px;
+}
+
+#trendChart, #statusChart {
+    height: 280px !important;
+}
+</style>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Chart Initialization -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Get data from backend with safe fallback
+    const trendData = {{ inquiry_trend | tojson | safe }} || {};
+    const statusData = {{ status_counts | tojson | safe }} || {};
+    
+    // Fallback if empty
+    if (!trendData.labels || trendData.labels.length === 0) {
+        trendData.labels = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+        trendData.data = [0,0,0,0,0,0,0];
+    }
+    
+    if (!statusData.labels || statusData.labels.length === 0) {
+        statusData.labels = ["No Data"];
+        statusData.data = [1];
+    }
+    
+    console.log('Trend:', trendData);
+    console.log('Status:', statusData);
+    
+    // Check if all data is zero
+    const allZero = trendData.data.every(v => v === 0);
+    
+    // Show/hide sections based on data
+    if (allZero) {
+        document.getElementById("chartsSection").style.display = "none";
+        document.getElementById("emptyState").style.display = "block";
+    } else {
+        document.getElementById("chartsSection").style.display = "block";
+        document.getElementById("emptyState").style.display = "none";
+    }
+    
+    // Chart instances
+    let trendChartInstance;
+    let statusChartInstance;
+    
+    const trendCtx = document.getElementById('trendChart');
+    const statusCtx = document.getElementById('statusChart');
+    
+    if (trendCtx && !allZero) {
+        trendChartInstance = new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: trendData.labels,
+                datasets: [{
+                    label: 'Inquiries',
+                    data: trendData.data,
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true,
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        },
+                        grid: {
+                            display: true,
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+    
+    if (statusCtx && !allZero) {
+        statusChartInstance = new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: statusData.labels,
+                datasets: [{
+                    data: statusData.data,
+                    borderWidth: 1,
+                    backgroundColor: [
+                        '#f59e0b',
+                        '#10b981',
+                        '#6b7280'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+    
+    console.log('Charts initialized successfully');
+});
+</script>
+{% endblock %}

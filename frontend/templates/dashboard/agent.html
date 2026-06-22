@@ -1,0 +1,913 @@
+{% extends "layout.html" %}
+
+{% block title %}Agent Dashboard - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Agent Dashboard</h1>
+                <span class="badge bg-info">Real Estate Agent</span>
+            </div>
+    </div>
+
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-info text-white">
+                <div class="card-body">
+                    <h2>Welcome back, {{ user.name }}!</h2>
+                    <p class="lead">Manage your client relationships and property portfolio</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 1: HERO INSIGHT PANEL (TOP) -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">📊 Your Business Today</h5>
+                    <p class="mb-0">You have {{ total_leads }} leads and {{ pending_leads }} pending responses</p>
+                </div>
+                <a href="{{ url_for('main.agent_inquiries') }}" class="btn btn-dark">Manage Leads</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- CRM Pipeline KPI Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ agent_inquiries|length }}</h4>
+                            <p class="mb-0">Total Leads</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ pending_inquiries|length }}</h4>
+                            <p class="mb-0">New (Pending)</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clock fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ responded_inquiries|length }}</h4>
+                            <p class="mb-0">Active (Responded)</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-reply fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ closed_inquiries|length }}</h4>
+                            <p class="mb-0">Closed Deals</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 2: PERFORMANCE ALERT -->
+    {% if pending_leads > 5 %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-warning">
+                ⚠️ You have high pending inquiries — respond quickly to avoid losing clients
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Revenue Insights -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-warning text-white">
+                    <h6 class="mb-0">Potential Revenue</h6>
+                </div>
+                <div class="card-body">
+                    <h3 class="text-warning">₹{{ "{:,.0f}".format(potential_revenue) if potential_revenue else "0" }}</h3>
+                    <p class="text-muted mb-0">From {{ pending_inquiries|length + responded_inquiries|length }} active leads</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-success text-white">
+                    <h6 class="mb-0">Closed Revenue</h6>
+                </div>
+                <div class="card-body">
+                    <h3 class="text-success">₹{{ "{:,.0f}".format(closed_revenue) if closed_revenue else "0" }}</h3>
+                    <p class="text-muted mb-0">From {{ closed_inquiries|length }} completed deals</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 4: QUICK STATS STRIP -->
+    <div class="row mt-3">
+        <div class="col-md-3">
+            <div class="card p-2 text-center">
+                📞 Conversion Rate<br><strong>18%</strong>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-2 text-center">
+                ⏱ Avg Response<br><strong>1.2 hrs</strong>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-2 text-center">
+                🔥 Hot Leads<br><strong>{{ pending_leads }}</strong>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-2 text-center">
+                🏆 Rank<br><strong>Top 20%</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- CRM Pipeline View -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h5 class="mb-0">CRM Pipeline</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Pending Column -->
+                        <div class="col-md-4">
+                            <div class="pipeline-column">
+                                <div class="pipeline-header bg-warning text-white p-2 rounded">
+                                    <h6 class="mb-0">Pending ({{ pending_inquiries|length }})</h6>
+                                </div>
+                                <div class="pipeline-cards mt-2">
+                                    {% for inquiry in pending_inquiries %}
+                                    <div class="pipeline-card border rounded p-3 mb-2">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h6 class="mb-0">{{ inquiry.property.title if inquiry.property else 'Property Not Found' }}</h6>
+                                            <span class="badge bg-{{ 'danger' if inquiry.priority == 'high' else 'warning' if inquiry.priority == 'medium' else 'info' }} text-white">
+                                                {{ inquiry.priority|title if inquiry.priority else 'Medium' }}
+                                            </span>
+                                        </div>
+                                        <p class="text-muted small mb-1">
+                                            <i class="fas fa-user"></i> {{ inquiry.name }}
+                                        </p>
+                                        <p class="text-muted small mb-2">
+                                            {{ inquiry.message[:50] }}{% if inquiry.message|length > 50 %}...{% endif %}
+                                        </p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">{{ inquiry.created_at.strftime('%m/%d') }}</small>
+                                            <a href="{{ url_for('main.respond_inquiry', inquiry_id=inquiry.id) }}" 
+                                               class="btn btn-sm btn-success">
+                                                <i class="fas fa-reply"></i> Respond
+                                            </a>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    {% if not pending_inquiries %}
+                                    <div class="text-center p-4">
+                                        <h6>No leads yet</h6>
+                                        <p>Start by adding properties or promoting listings</p>
+                                        <a href="{{ url_for('main.add_property') }}" class="btn btn-primary">Add Property</a>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Responded Column -->
+                        <div class="col-md-4">
+                            <div class="pipeline-column">
+                                <div class="pipeline-header bg-info text-white p-2 rounded">
+                                    <h6 class="mb-0">Responded ({{ responded_inquiries|length }})</h6>
+                                </div>
+                                <div class="pipeline-cards mt-2">
+                                    {% for inquiry in responded_inquiries %}
+                                    <div class="pipeline-card border rounded p-3 mb-2">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h6 class="mb-0">{{ inquiry.property.title if inquiry.property else 'Property Not Found' }}</h6>
+                                            <span class="badge bg-{{ 'danger' if inquiry.priority == 'high' else 'warning' if inquiry.priority == 'medium' else 'info' }} text-white">
+                                                {{ inquiry.priority|title if inquiry.priority else 'Medium' }}
+                                            </span>
+                                        </div>
+                                        <p class="text-muted small mb-1">
+                                            <i class="fas fa-user"></i> {{ inquiry.name }}
+                                        </p>
+                                        <p class="text-muted small mb-2">
+                                            {{ inquiry.message[:50] }}{% if inquiry.message|length > 50 %}...{% endif %}
+                                        </p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">{{ inquiry.created_at.strftime('%m/%d') }}</small>
+                                            <a href="{{ url_for('main.close_inquiry', inquiry_id=inquiry.id) }}" 
+                                               class="btn btn-sm btn-warning">
+                                                <i class="fas fa-check"></i> Close Deal
+                                            </a>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    {% if not responded_inquiries %}
+                                    <div class="text-center text-muted py-3">
+                                        <i class="fas fa-reply fa-2x mb-2"></i>
+                                        <p>No responded inquiries</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Closed Column -->
+                        <div class="col-md-4">
+                            <div class="pipeline-column">
+                                <div class="pipeline-header bg-success text-white p-2 rounded">
+                                    <h6 class="mb-0">Closed ({{ closed_inquiries|length }})</h6>
+                                </div>
+                                <div class="pipeline-cards mt-2">
+                                    {% for inquiry in closed_inquiries %}
+                                    <div class="pipeline-card border rounded p-3 mb-2">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h6 class="mb-0">{{ inquiry.property.title if inquiry.property else 'Property Not Found' }}</h6>
+                                            <span class="badge bg-{{ 'danger' if inquiry.priority == 'high' else 'warning' if inquiry.priority == 'medium' else 'info' }} text-white">
+                                                {{ inquiry.priority|title if inquiry.priority else 'Medium' }}
+                                            </span>
+                                        </div>
+                                        <p class="text-muted small mb-1">
+                                            <i class="fas fa-user"></i> {{ inquiry.name }}
+                                        </p>
+                                        <p class="text-muted small mb-2">
+                                            {{ inquiry.message[:50] }}{% if inquiry.message|length > 50 %}...{% endif %}
+                                        </p>
+                                        {% if inquiry.property %}
+                                        <p class="text-success small mb-2">
+                                            <i class="fas fa-rupee-sign"></i> ₹{{ "{:,.0f}".format(inquiry.property.price) }}
+                                        </p>
+                                        {% endif %}
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">{{ inquiry.created_at.strftime('%m/%d') }}</small>
+                                            <a href="{{ url_for('main.view_inquiry', inquiry_id=inquiry.id) }}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    {% if not closed_inquiries %}
+                                    <div class="text-center text-muted py-3">
+                                        <i class="fas fa-check-circle fa-2x mb-2"></i>
+                                        <p>No closed deals</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ my_properties }}</h4>
+                            <p class="mb-0">Active Listings</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-home fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ my_inquiries }}</h4>
+                            <p class="mb-0">Total Inquiries</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-envelope fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">4.8</h4>
+                            <p class="mb-0">Avg. Rating</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-star fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ total_inquiries }}</h4>
+                            <p class="mb-0">Market Inquiries</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-chart-line fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="{{ url_for('main.add_property') }}" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-plus mb-2"></i><br>
+                                Add Property
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="/agent/properties" class="btn btn-outline-primary btn-lg w-100">
+                                <i class="fas fa-home mb-2"></i><br>
+                                My Properties
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="{{ url_for('main.agent_inquiries') }}" class="btn btn-outline-secondary btn-lg w-100">
+                                <i class="fas fa-envelope mb-2"></i><br>
+                                My Inquiries
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="/reports" class="btn btn-info btn-lg w-100">
+                                <i class="fas fa-file-alt mb-2"></i><br>
+                                Reports
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Inquiries -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Client Inquiries</h5>
+                    <a href="{{ url_for('main.agent_inquiries') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-eye"></i> View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if recent_inquiries %}
+                    <div class="list-group list-group-flush">
+                        {% for inquiry in recent_inquiries %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ inquiry.name }}</h6>
+                                    <p class="mb-1 text-muted small">{{ inquiry.property.title if inquiry.property else 'No Property' }}</p>
+                                    <div class="d-flex gap-2">
+                                        <span class="badge bg-{{ 
+                                            'warning' if inquiry.status == 'Pending' 
+                                            else 'info' if inquiry.status == 'Responded' 
+                                            else 'secondary' if inquiry.status == 'Closed'
+                                            else 'primary' 
+                                        }}">
+                                            {{ inquiry.status }}
+                                        </span>
+                                        <span class="badge bg-secondary">{{ inquiry.created_at.strftime('%m/%d') }}</span>
+                                    </div>
+                                </div>
+                                <small class="text-muted">{{ inquiry.created_at.strftime('%H:%M') }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-envelope fa-3x text-muted mb-3"></i>
+                        <h5>No recent inquiries</h5>
+                        <p class="text-muted">Client inquiries will appear here when they contact you</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Agent Tools & Insights -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">This Month</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <h4 class="text-primary">{{ my_properties }}</h4>
+                            <small class="text-muted">Active Listings</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-success">{{ my_inquiries }}</h4>
+                            <small class="text-muted">New Inquiries</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agent Tips -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Agent Tips</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6><i class="fas fa-bullhorn text-primary"></i> Marketing</h6>
+                        <p class="text-muted small">Promote listings on social media regularly</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6><i class="fas fa-handshake text-success"></i> Networking</h6>
+                        <p class="text-muted small">Attend local real estate events</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6><i class="fas fa-comments text-info"></i> Follow-up</h6>
+                        <p class="text-muted small">Respond to inquiries within 2 hours</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Metrics -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Performance Metrics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-primary">{{ my_properties }}</h3>
+                                <p class="text-muted">Active Listings</p>
+                                <div class="progress" style="height: 5px;">
+                                    <div class="progress-bar bg-primary" style="width: 75%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-success">{{ my_inquiries }}</h3>
+                                <p class="text-muted">Total Inquiries</p>
+                                <div class="progress" style="height: 5px;">
+                                    <div class="progress-bar bg-success" style="width: 60%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-info">92%</h3>
+                                <p class="text-muted">Response Rate</p>
+                                <div class="progress" style="height: 5px;">
+                                    <div class="progress-bar bg-info" style="width: 92%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-warning">4.8</h3>
+                                <p class="text-muted">Client Rating</p>
+                                <div class="progress" style="height: 5px;">
+                                    <div class="progress-bar bg-warning" style="width: 96%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Lead Trend Chart -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h5 class="mb-0">📈 Lead Trend Chart</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="leadTrendChart" width="400" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Conversion Funnel -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-success text-white">
+                    <h5 class="mb-0">🎯 Conversion Funnel</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-4 text-center">
+                            <div class="funnel-stage funnel-leads">
+                                <h4 class="text-primary">{{ agent_inquiries|length }}</h4>
+                                <p class="mb-0">Total Leads</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="funnel-stage funnel-responded">
+                                <h4 class="text-info">{{ responded_inquiries|length }}</h4>
+                                <p class="mb-0">Responded</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="funnel-stage funnel-closed">
+                                <h4 class="text-success">{{ closed_inquiries|length }}</h4>
+                                <p class="mb-0">Closed Deals</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="progress mt-3" style="height: 8px;">
+                        <div class="progress-bar bg-primary" style="width: 100%">Leads</div>
+                        <div class="progress-bar bg-info" style="width: 65%">Responded</div>
+                        <div class="progress-bar bg-success" style="width: 25%">Closed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. AI Insights Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-warning text-white">
+                    <h5 class="mb-0">🤖 AI Insights</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="alert alert-success border-0">
+                                <h6 class="alert-heading mb-2">✅ Success Alert</h6>
+                                <p class="mb-0">Your response rate of 92% is above industry average. Keep up the excellent work!</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="alert alert-info border-0">
+                                <h6 class="alert-heading mb-2">ℹ️ Info Alert</h6>
+                                <p class="mb-0">Peak inquiry hours are 2-6 PM. Consider scheduling follow-ups during this time.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="alert alert-warning border-0">
+                                <h6 class="alert-heading mb-2">⚠️ Warning Alert</h6>
+                                <p class="mb-0">You have {{ pending_leads }} pending leads. Quick responses increase conversion rates by 40%.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reply Modals -->
+{% for inquiry in inquiries %}
+<div class="modal fade" id="replyModal{{ inquiry.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-reply"></i> Reply to {{ inquiry.name }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('main.reply_inquiry', lead_id=inquiry.id) }}">
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="text-primary">Property Information</h6>
+                            <div class="bg-light p-3 rounded">
+                                <p class="mb-0"><strong>{{ inquiry.property.title }}</strong></p>
+                                <p class="text-muted mb-0">{{ inquiry.property.city }}, {{ inquiry.property.state }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Client Name</label>
+                            <input type="text" class="form-control" value="{{ inquiry.name }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" value="{{ inquiry.email }}" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <label class="form-label">Original Message</label>
+                            <textarea class="form-control" rows="4" readonly>{{ inquiry.message }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <label for="reply_message" class="form-label">Your Reply *</label>
+                            <textarea name="reply_message" class="form-control" rows="4" 
+                                      placeholder="Enter your response to the client..." required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-paper-plane"></i> Send Reply
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<style>
+/* CRM Pipeline Styling */
+.pipeline-column {
+    min-height: 400px;
+}
+
+.pipeline-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    font-weight: 600;
+}
+
+.pipeline-cards {
+    min-height: 350px;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.pipeline-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    transition: all 0.2s ease-in-out;
+    cursor: move;
+    position: relative;
+}
+
+.pipeline-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border-color: #007bff;
+}
+
+.pipeline-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #007bff;
+    border-radius: 4px 0 0 4px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+/* Funnel Stages Styling */
+.funnel-stage {
+    padding: 20px;
+    border-radius: 8px;
+    margin: 10px 0;
+    transition: transform 0.2s ease;
+}
+
+.funnel-stage:hover {
+    transform: translateY(-2px);
+}
+
+.funnel-leads {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border: 2px solid #2196f3;
+}
+
+.funnel-responded {
+    background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+    border: 2px solid #4caf50;
+}
+
+.funnel-closed {
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+    border: 2px solid #ff9800;
+}
+
+.pipeline-card:hover::before {
+    opacity: 1;
+}
+
+/* Priority Badge Colors */
+.badge.bg-danger {
+    background-color: #dc3545 !important;
+}
+
+.badge.bg-warning {
+    background-color: #ffc107 !important;
+    color: #212529 !important;
+}
+
+.badge.bg-info {
+    background-color: #17a2b8 !important;
+}
+
+/* Revenue Cards */
+.card-header.bg-gradient-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #ff8f00 100%) !important;
+}
+
+.card-header.bg-gradient-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+}
+
+/* Pipeline Column Headers */
+.pipeline-header.bg-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #ff8f00 100%) !important;
+}
+
+.pipeline-header.bg-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%) !important;
+}
+
+.pipeline-header.bg-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+}
+
+/* Card hover effects */
+.card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+
+/* Smooth transitions */
+.pipeline-card h6 {
+    transition: color 0.2s ease;
+}
+
+.pipeline-card:hover h6 {
+    color: #007bff;
+}
+
+/* Empty state styling */
+.text-muted.py-3 {
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+}
+</style>
+
+<!-- Lead Trend Chart JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Lead Trend Chart
+    const leadCtx = document.getElementById('leadTrendChart');
+    if (leadCtx) {
+        new Chart(leadCtx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Leads Generated',
+                    data: [5, 10, 7, 15, 20, 18],
+                    borderColor: '#007bff',
+                    backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#007bff',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        padding: 12,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return 'Leads: ' + context.parsed.y;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        ticks: {
+                            stepSize: 5
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

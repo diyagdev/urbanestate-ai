@@ -1,0 +1,642 @@
+{% extends "layout.html" %}
+
+{% block title %}UrbanEstate AI - AI-Powered Real Estate Advisory Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="hero-title">AI-Powered Real Estate Advisory & Development Platform</h1>
+                <p class="hero-subtitle">A complete system to explore properties, analyze locations, plan investments, design interiors, and manage real estate decisions — all in one platform.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('main.dashboard') if session.get('user_id') else url_for('auth.login') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-compass me-2"></i>Explore Platform
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-light btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-user-plus me-2"></i>Register
+                </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image text-center">
+                    <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D&auto=format&fit=crop&w=1000&q=80" 
+                         alt="Real Estate Platform Dashboard" 
+                         class="img-fluid rounded-3 shadow-lg"
+                         style="max-height: 400px; object-fit: cover;">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Public vs Private System Section -->
+<section class="section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">How the Platform Works</h2>
+            <p class="lead text-muted">Clear separation between public access and private dashboard features</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <div class="feature-icon mx-auto mb-3">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                            <h4 class="mb-3">🌍 Public Access</h4>
+                            <p class="text-muted mb-4">No login required - Learn, explore, and understand the platform before joining</p>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-home text-primary mb-2"></i>
+                                    <h6 class="mb-1">Home</h6>
+                                    <small class="text-muted">Platform overview</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-info-circle text-primary mb-2"></i>
+                                    <h6 class="mb-1">About</h6>
+                                    <small class="text-muted">Company info</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-chart-line text-primary mb-2"></i>
+                                    <h6 class="mb-1">Analytics</h6>
+                                    <small class="text-muted">Insights</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-cogs text-primary mb-2"></i>
+                                    <h6 class="mb-1">Features</h6>
+                                    <small class="text-muted">All modules</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-envelope text-primary mb-2"></i>
+                                    <h6 class="mb-1">Contact</h6>
+                                    <small class="text-muted">Get in touch</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-question-circle text-primary mb-2"></i>
+                                    <h6 class="mb-1">FAQ</h6>
+                                    <small class="text-muted">Help center</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <div class="feature-icon mx-auto mb-3">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <h4 class="mb-3">🔒 Private Dashboard</h4>
+                            <p class="text-muted mb-4">Login required - Access the full real estate advisory system with tools and analytics</p>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-tachometer-alt text-primary mb-2"></i>
+                                    <h6 class="mb-1">Dashboard</h6>
+                                    <small class="text-muted">Main control</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-building text-primary mb-2"></i>
+                                    <h6 class="mb-1">Properties</h6>
+                                    <small class="text-muted">Listings</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-map-marked-alt text-primary mb-2"></i>
+                                    <h6 class="mb-1">Localities</h6>
+                                    <small class="text-muted">Area analysis</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-paint-brush text-primary mb-2"></i>
+                                    <h6 class="mb-1">Interior</h6>
+                                    <small class="text-muted">Design tools</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-hard-hat text-primary mb-2"></i>
+                                    <h6 class="mb-1">Development</h6>
+                                    <small class="text-muted">Construction</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-chart-line text-primary mb-2"></i>
+                                    <h6 class="mb-1">Finance</h6>
+                                    <small class="text-muted">Investment tools</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-brain text-primary mb-2"></i>
+                                    <h6 class="mb-1">AI</h6>
+                                    <small class="text-muted">Predictions</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-file-alt text-primary mb-2"></i>
+                                    <h6 class="mb-1">Reports</h6>
+                                    <small class="text-muted">Analytics</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-user text-primary mb-2"></i>
+                                    <h6 class="mb-1">Profile</h6>
+                                    <small class="text-muted">Account</small>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-cog text-primary mb-2"></i>
+                                    <h6 class="mb-1">Admin</h6>
+                                    <small class="text-muted">System control</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Modules Section (All Equal) -->
+<section id="features" class="section-padding bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Complete Real Estate Ecosystem</h2>
+            <p class="lead text-muted">All modules designed to work together seamlessly</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <h5 class="mb-2">Property Marketplace</h5>
+                    <p class="text-muted small">Browse and list real estate properties with detailed information</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-map"></i>
+                    </div>
+                    <h5 class="mb-2">Locality Intelligence</h5>
+                    <p class="text-muted small">Analyze neighborhoods and local area insights</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-school"></i>
+                    </div>
+                    <h5 class="mb-2">Facility Explorer</h5>
+                    <p class="text-muted small">Find nearby schools, hospitals, and amenities</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h5 class="mb-2">Finance Tools</h5>
+                    <p class="text-muted small">ROI calculators and investment analysis</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h5 class="mb-2">AI Predictions</h5>
+                    <p class="text-muted small">Machine learning price forecasting</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h5 class="mb-2">Analytics</h5>
+                    <p class="text-muted small">Comprehensive data analysis and reporting</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-couch"></i>
+                    </div>
+                    <h5 class="mb-2">Interior Advisor</h5>
+                    <p class="text-muted small">AI-powered interior design recommendations</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <h5 class="mb-2">Building Development</h5>
+                    <p class="text-muted small">Construction planning and management tools</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <h5 class="mb-2">Reports System</h5>
+                    <p class="text-muted small">Generate detailed property and market reports</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-comment"></i>
+                    </div>
+                    <h5 class="mb-2">Feedback System</h5>
+                    <p class="text-muted small">User reviews and platform feedback</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <h5 class="mb-2">Contact System</h5>
+                    <p class="text-muted small">Inquiry management and communication</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h5 class="mb-2">Admin Panel</h5>
+                    <p class="text-muted small">Complete system administration and control</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Role-Based System Section -->
+<section class="section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Built for Every Real Estate User</h2>
+            <p class="lead text-muted">Role-specific tools and features for different user types</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mx-auto mb-3">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h5 class="mb-3">Buyer</h5>
+                        <p class="text-muted small mb-3">Complete property discovery and analysis toolkit</p>
+                        <div class="text-start">
+                            <small class="text-muted">
+                                ✓ Property search<br>
+                                ✓ Compare tools<br>
+                                ✓ Map search<br>
+                                ✓ Favorites<br>
+                                ✓ Investment analysis
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mx-auto mb-3">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <h5 class="mb-3">Seller / Agent</h5>
+                        <p class="text-muted small mb-3">Professional property management and lead tracking</p>
+                        <div class="text-start">
+                            <small class="text-muted">
+                                ✓ Property listings<br>
+                                ✓ Lead tracking<br>
+                                ✓ Analytics dashboard<br>
+                                ✓ Performance metrics
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mx-auto mb-3">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h5 class="mb-3">Investor</h5>
+                        <p class="text-muted small mb-3">Advanced investment analysis and market intelligence</p>
+                        <div class="text-start">
+                            <small class="text-muted">
+                                ✓ ROI tools<br>
+                                ✓ AI predictions<br>
+                                ✓ Market trends<br>
+                                ✓ Portfolio tracking
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mx-auto mb-3">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <h5 class="mb-3">Admin</h5>
+                        <p class="text-muted small mb-3">Complete system administration and control</p>
+                        <div class="text-start">
+                            <small class="text-muted">
+                                ✓ User control<br>
+                                ✓ Content moderation<br>
+                                ✓ Full system access<br>
+                                ✓ Platform oversight
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Small Property Preview Section -->
+<section class="section-padding bg-light">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h3 class="fw-bold mb-2">Sample Properties</h3>
+            <p class="text-muted">Explore our property marketplace (login required for full access)</p>
+        </div>
+        
+        <div class="row g-4">
+            {% for property in featured_properties[:3] %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card property-card">
+                    <div class="property-image">
+                        {% if property.images %}
+                        <img src="{{ property.images[0].image_url }}" alt="{{ property.title }}" class="card-img-top" style="height: 180px; object-fit: cover;">
+                        {% else %}
+                        <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                             alt="Property" class="card-img-top" style="height: 180px; object-fit: cover;">
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">{{ property.title }}</h6>
+                        <p class="card-text text-muted small">
+                            <i class="fas fa-map-marker-alt me-1"></i>{{ property.location }}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="text-primary mb-0">₹{{ "{:,.0f}".format(property.price or 0) }}</h6>
+                            <small class="text-muted">Login to view</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- Fallback properties if no data -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card property-card">
+                    <div class="property-image">
+                        <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                             alt="Luxury Apartment" class="card-img-top" style="height: 180px; object-fit: cover;">
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">Premium 3BHK Apartment</h6>
+                        <p class="card-text text-muted small">
+                            <i class="fas fa-map-marker-alt me-1"></i>Koramangala, Bangalore
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="text-primary mb-0">₹85,00,000</h6>
+                            <small class="text-muted">Login to view</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card property-card">
+                    <div class="property-image">
+                        <img src="https://images.unsplash.com/photo-1512917771078-0dbba4ce53b0?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                             alt="Modern Villa" class="card-img-top" style="height: 180px; object-fit: cover;">
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">Modern 4BHK Villa</h6>
+                        <p class="card-text text-muted small">
+                            <i class="fas fa-map-marker-alt me-1"></i>Whitefield, Bangalore
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="text-primary mb-0">₹1,25,00,000</h6>
+                            <small class="text-muted">Login to view</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card property-card">
+                    <div class="property-image">
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                             alt="Penthouse" class="card-img-top" style="height: 180px; object-fit: cover;">
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">Luxury Penthouse</h6>
+                        <p class="card-text text-muted small">
+                            <i class="fas fa-map-marker-alt me-1"></i>Indiranagar, Bangalore
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="text-primary mb-0">₹2,10,00,000</h6>
+                            <small class="text-muted">Login to view</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-3">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
+                <i class="fas fa-sign-in-alt me-2"></i>Login to Access Full Marketplace
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Trust Section (Realistic) -->
+<section class="section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Platform Capabilities</h2>
+            <p class="lead text-muted">Professional real estate advisory system</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-cubes"></i>
+                    </div>
+                    <h3 class="h4 text-primary mb-2">Multi-module SaaS</h3>
+                    <p class="text-muted">Complete real estate ecosystem with integrated modules</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3 class="h4 text-primary mb-2">Real-time Data</h3>
+                    <p class="text-muted">Live property information and market analytics</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-infinity"></i>
+                    </div>
+                    <h3 class="h4 text-primary mb-2">End-to-End Workflow</h3>
+                    <p class="text-muted">From property search to investment decisions</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4 mt-4">
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="h4 text-primary mb-2">AI Decision Engine</h3>
+                    <p class="text-muted">Machine learning powered recommendations and insights</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3 class="h4 text-primary mb-2">Smart Recommendations</h3>
+                    <p class="text-muted">Personalized property and investment suggestions</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="h4 text-primary mb-2">Secure User System</h3>
+                    <p class="text-muted">Role-based access control and data protection</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4 mt-4">
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h3 class="h4 text-primary mb-2">Scalable Architecture</h3>
+                    <p class="text-muted">Built to grow with your real estate needs</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-users-cog"></i>
+                    </div>
+                    <h3 class="h4 text-primary mb-2">Role-Based Access Control</h3>
+                    <p class="text-muted">Tailored features for buyers, sellers, agents, and investors</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="h4 text-primary mb-2">Advanced Analytics</h3>
+                    <p class="text-muted">Comprehensive market insights and trend analysis</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Final CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="text-center">
+            <h2 class="cta-title">Start Your Real Estate Journey</h2>
+            <p class="cta-subtitle">Join our comprehensive real estate advisory platform</p>
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="{{ url_for('auth.login') }}" class="btn btn-light btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-user-plus me-2"></i>Register
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

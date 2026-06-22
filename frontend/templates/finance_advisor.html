@@ -1,0 +1,87 @@
+{% extends "layout.html" %}
+
+{% block title %}Finance Advisor - UrbanEstate AI{% endblock %}
+
+{% block content %}
+
+<!-- Finance Advisor Page Content -->
+
+<h2>Finance Advisor</h2>
+
+<div class="container">
+
+    <!-- Calculator Cards -->
+    
+    <div class="row">
+
+        <div class="col-md-4">
+            <div class="card">
+                <h4>EMI Calculator</h4>
+                <p>Calculate monthly loan payments</p>
+                <a href="/finance/emi" class="btn btn-primary">Open Calculator</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <h4>Affordability Calculator</h4>
+                <p>Check how much property you can afford</p>
+                <a href="/finance/affordability" class="btn btn-primary">Open Calculator</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <h4>Investment Projection</h4>
+                <p>Estimate property appreciation</p>
+                <a href="/finance/investment" class="btn btn-primary">Open Calculator</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <h4>Rental Yield</h4>
+                <p>Calculate rental return on investment</p>
+                <a href="/finance/yield" class="btn btn-primary">Open Calculator</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <h4>Rent vs Buy</h4>
+                <p>Compare renting vs buying</p>
+                <a href="/finance/rent-vs-buy" class="btn btn-primary">Open Calculator</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <h4>Tax Estimator</h4>
+                <p>Estimate stamp duty and registration charges</p>
+                <a href="/finance/tax" class="btn btn-primary">Open Calculator</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <h4>Maintenance Cost</h4>
+                <p>Estimate yearly maintenance cost</p>
+                <a href="/finance/maintenance" class="btn btn-primary">Open Calculator</a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PDF Buttons -->
+    <div class="text-center mt-4">
+        <a href="/pdf/finance?view=true" target="_blank" class="btn btn-outline-secondary">
+            View Finance Report
+        </a>
+        <a href="/pdf/finance" class="btn btn-primary ms-2">
+            Download Finance Report
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

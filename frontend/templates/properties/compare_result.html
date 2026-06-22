@@ -1,0 +1,207 @@
+{% extends "layout.html" %}
+
+{% block title %}Property Comparison Results - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-3">Property Comparison Results</h1>
+                    <p class="lead text-muted">
+                        Side-by-side comparison of your selected properties to help you make the best decision.
+                    </p>
+                </div>
+                <div>
+                    <a href="{{ url_for('main.compare_properties') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Selection
+                    </a>
+                    {% if properties %}
+                        <button class="btn btn-primary" onclick="clearComparison()">
+                            <i class="fas fa-times"></i> Clear Comparison
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison Results -->
+    {% if properties %}
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            Comparison Results ({{ properties|length }} Properties)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Property</th>
+                                        <th>City</th>
+                                        <th>Type</th>
+                                        <th>BHK</th>
+                                        <th>Area (sqft)</th>
+                                        <th>Price</th>
+                                        <th>Price/sqft</th>
+                                        <th>Amenities</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for property in properties %}
+                                        <tr>
+                                            <td>
+                                                <a href="{{ url_for('main.property_detail', property_id=property.id) }}" class="text-decoration-none">
+                                                    <strong>{{ property.title }}</strong>
+                                                    <br>
+                                                    <small class="text-muted">{{ property.city }}</small>
+                                                </a>
+                                            </td>
+                                            <td>{{ property.city }}</td>
+                                            <td>
+                                                <span class="badge bg-info">{{ property.property_type }}</span>
+                                            </td>
+                                            <td>{{ property.bhk }} BHK</td>
+                                            <td>{{ "{:,.0f}".format(property.area_sqft or 0) }}</td>
+                                            <td class="text-primary fw-bold">₹{{ "{:,.0f}".format(property.price or 0) }}</td>
+                                            <td>₹{{ "{:,.0f}".format(property.price_per_sqft or 0) }}</td>
+                                            <td>
+                                                {% if property.amenities %}
+                                                    {% set amenities_list = property.amenities.split(',') %}
+                                                    {% for amenity in amenities_list %}
+                                                        <span class="badge bg-secondary me-1">{{ amenity.strip() }}</span>
+                                                    {% endfor %}
+                                                {% else %}
+                                                    <span class="text-muted">No amenities listed</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="/property/{{ property.id }}" class="btn btn-primary btn-sm">
+                                                    View Property
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Summary -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Comparison Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="text-center">
+                                    <h6 class="text-success">Best Value</h6>
+                                    {% set best_value = properties|sort(attribute='price')|first %}
+                                    <a href="{{ url_for('main.property_detail', property_id=best_value.id) }}" class="text-decoration-none">
+                                        <strong>{{ best_value.title }}</strong>
+                                        <br>
+                                        <small class="text-success">₹{{ "{:,.0f}".format(best_value.price) }}</small>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center">
+                                    <h6 class="text-info">Largest Area</h6>
+                                    {% set largest_area = properties|sort(attribute='area_sqft')|last %}
+                                    <a href="{{ url_for('main.property_detail', property_id=largest_area.id) }}" class="text-decoration-none">
+                                        <strong>{{ largest_area.title }}</strong>
+                                        <br>
+                                        <small class="text-info">{{ "{:,.0f}".format(largest_area.area_sqft) }} sqft</small>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center">
+                                    <h6 class="text-warning">Most Affordable</h6>
+                                    {% set most_affordable = properties|sort(attribute='price')|first %}
+                                    <a href="{{ url_for('main.property_detail', property_id=most_affordable.id) }}" class="text-decoration-none">
+                                        <strong>{{ most_affordable.title }}</strong>
+                                        <br>
+                                        <small class="text-warning">₹{{ "{:,.0f}".format(most_affordable.price) }}</small>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-balance-scale fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No Properties to Compare</h4>
+                    <p class="text-muted">
+                        Please select properties to compare from the selection page.
+                    </p>
+                    <a href="{{ url_for('main.compare_properties') }}" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Select Properties
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+// Clear comparison function
+function clearComparison() {
+    window.location.href = "{{ url_for('main.compare_properties') }}";
+}
+</script>
+
+<style>
+.comparison-summary {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    color: white;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.table th {
+    border-top: 2px solid #007bff;
+    font-weight: 600;
+    text-align: center;
+    min-width: 120px;
+}
+
+.table td:first-child {
+    font-weight: 600;
+    text-align: left;
+    background-color: #f8f9fa;
+}
+
+.table td {
+    vertical-align: middle;
+    text-align: center;
+}
+
+.text-decoration-none {
+    text-decoration: none;
+}
+
+.text-decoration-none:hover {
+    text-decoration: underline;
+}
+</style>
+{% endblock %}

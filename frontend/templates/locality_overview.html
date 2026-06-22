@@ -1,0 +1,187 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+<h2>{{ city }} Locality Overview</h2>
+
+<div class="row mt-4">
+
+<div class="col-md-4">
+<div class="card shadow-sm">
+<div class="card-body">
+<h5>Total Listings</h5>
+<h3>{{ total_properties }}</h3>
+</div>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="card shadow-sm">
+<div class="card-body">
+<h5>Average Price</h5>
+<h3>₹{{ "{:,.0f}".format(avg_price) }}</h3>
+</div>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="card shadow-sm">
+<div class="card-body">
+<h5>Investment Score</h5>
+<h3>8.2 / 10</h3>
+</div>
+</div>
+</div>
+
+</div>
+
+<h4 class="mt-5">Recent Listings</h4>
+
+<div class="row">
+
+{% for p in properties[:6] %}
+
+<div class="col-md-4 mb-3">
+
+<div class="card shadow-sm">
+
+<div class="card-body">
+
+<h5>{{ p.title }}</h5>
+
+<p>{{ p.city }}</p>
+
+<p class="text-primary">
+₹{{ "{:,.0f}".format(p.price) }}
+</p>
+
+<a href="/property/{{ p.id }}" class="btn btn-primary btn-sm">
+View Property
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<div class="card mt-4 p-4">
+
+<h4>Locality Intelligence</h4>
+
+<div class="row mt-3">
+
+<div class="col-md-4">
+
+<h3 class="text-primary">{{ locality_ai.investment_score }}</h3>
+
+<p>Investment Score</p>
+
+</div>
+
+<div class="col-md-4">
+
+<h3 class="text-success">{{ locality_ai.price_growth }}</h3>
+
+<p>3-Year Price Growth</p>
+
+</div>
+
+<div class="col-md-4">
+
+<h3 class="text-info">{{ locality_ai.rental_yield }}</h3>
+
+<p>Rental Yield</p>
+
+</div>
+
+</div>
+
+<hr>
+
+<div class="row">
+
+<div class="col-md-6">
+
+<strong>Metro Connectivity</strong>
+
+<p>{{ locality_ai.metro_distance }}</p>
+
+</div>
+
+<div class="col-md-6">
+
+<strong>Demand Score</strong>
+
+<p>{{ locality_ai.demand }}</p>
+
+</div>
+
+</div>
+
+<hr>
+
+<div class="alert alert-info">
+
+<strong>Growth Analysis</strong>
+
+{{ locality_ai.analysis }}
+
+</div>
+
+<div class="alert alert-{{ locality_ai.recommendation_color }} mt-3">
+
+<strong>AI Investment Recommendation:</strong>
+
+{{ locality_ai.recommendation }}
+
+</div>
+
+</div>
+
+<div class="card mt-4 p-4">
+
+<h4>Top Investment Localities</h4>
+
+<table class="table mt-3">
+
+<thead>
+
+<tr>
+
+<th>Locality</th>
+
+<th>Investment Score</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for area in locality_ranking %}
+
+<tr>
+
+<td>{{ area.name }}</td>
+
+<td>{{ area.score }} / 10</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+{% endblock %}

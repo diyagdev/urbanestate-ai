@@ -1,0 +1,257 @@
+{% extends "layout.html" %}
+
+{% block title %}Affordability Calculator - Finance Advisor - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/finance">Finance Advisor</a></li>
+                    <li class="breadcrumb-item active">Affordability Calculator</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Affordability Calculator</h1>
+                <span class="badge bg-warning">Home Affordability Analysis</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Affordability Calculator Form -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-home"></i> Check Your Affordability
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="affordabilityCalculator">
+                        <div class="mb-3">
+                            <label for="monthlyIncome" class="form-label">Monthly Income (₹)</label>
+                            <input type="number" class="form-control" id="monthlyIncome" 
+                                   placeholder="100000" min="10000" step="5000">
+                        </div>
+                        <div class="mb-3">
+                            <label for="existingEMIs" class="form-label">Existing EMIs (₹)</label>
+                            <input type="number" class="form-control" id="existingEMIs" 
+                                   placeholder="10000" min="0" step="1000">
+                        </div>
+                        <div class="mb-3">
+                            <label for="otherExpenses" class="form-label">Monthly Expenses (₹)</label>
+                            <input type="number" class="form-control" id="otherExpenses" 
+                                   placeholder="30000" min="0" step="1000">
+                            <small class="form-text text-muted">Food, transport, utilities, etc.</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="downPayment" class="form-label">Down Payment Available (₹)</label>
+                            <input type="number" class="form-control" id="downPayment" 
+                                   placeholder="1000000" min="0" step="100000">
+                        </div>
+                        <div class="mb-3">
+                            <label for="interestRate" class="form-label">Expected Interest Rate (%)</label>
+                            <input type="number" class="form-control" id="interestRate" 
+                                   placeholder="8.5" min="1" max="20" step="0.1">
+                        </div>
+                        <div class="mb-3">
+                            <label for="loanTenure" class="form-label">Loan Tenure (Years)</label>
+                            <input type="number" class="form-control" id="loanTenure" 
+                                   placeholder="20" min="1" max="30">
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-warning" onclick="calculateAffordability()">
+                                <i class="fas fa-home"></i> Check Affordability
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Affordability Results -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-home"></i> Affordability Analysis
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="affordabilityResult" style="display: none;">
+                        <div class="alert alert-warning">
+                            <h6 class="alert-heading">Maximum Property Price</h6>
+                            <div class="h3 text-warning">₹<span id="maxPropertyPrice">0</span></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Maximum EMI You Can Afford</small>
+                            <div class="h6">₹<span id="maxEMI">0</span></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Maximum Loan Amount</small>
+                            <div class="h6">₹<span id="maxLoanAmount">0</span></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Monthly Income After EMI</small>
+                            <div class="h6 text-success">₹<span id="incomeAfterEMI">0</span></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">EMI to Income Ratio</small>
+                            <div class="h6 text-info"><span id="emiRatio">0</span>%</div>
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">Affordability Status</small>
+                            <div class="progress" style="height: 10px;">
+                                <div id="affordabilityBar" class="progress-bar bg-warning" style="width: 0%"></div>
+                            </div>
+                            <small><span id="affordabilityText">-</span></small>
+                        </div>
+                    </div>
+                    <div id="affordabilityPlaceholder" class="text-center text-muted">
+                        <i class="fas fa-home fa-3x mb-3"></i>
+                        <p>Enter your financial details to check affordability</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Affordability Chart -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto mb-4">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar"></i> Income vs Expenses Analysis
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="affordabilityChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculateAffordability() {
+    const monthlyIncome = parseFloat(document.getElementById('monthlyIncome').value) || 0;
+    const existingEMIs = parseFloat(document.getElementById('existingEMIs').value) || 0;
+    const otherExpenses = parseFloat(document.getElementById('otherExpenses').value) || 0;
+    const downPayment = parseFloat(document.getElementById('downPayment').value) || 0;
+    const interestRate = parseFloat(document.getElementById('interestRate').value) || 8.5;
+    const loanTenure = parseFloat(document.getElementById('loanTenure').value) || 20;
+
+    if (monthlyIncome <= 0) {
+        alert('Please enter valid monthly income');
+        return;
+    }
+
+    // Calculate affordability (30% rule for EMI)
+    const maxEMI = monthlyIncome * 0.3; // 30% of monthly income
+    const availableForEMI = maxEMI - existingEMIs;
+    
+    if (availableForEMI <= 0) {
+        alert('Your existing EMIs are too high. You may not afford additional home loan.');
+        return;
+    }
+
+    // Calculate maximum loan amount
+    const monthlyRate = interestRate / 12 / 100;
+    const totalMonths = loanTenure * 12;
+    
+    const maxLoanAmount = (availableForEMI * (Math.pow(1 + monthlyRate, totalMonths) - 1)) / 
+                        (monthlyRate * Math.pow(1 + monthlyRate, totalMonths));
+    
+    const maxPropertyPrice = maxLoanAmount + downPayment;
+    const incomeAfterEMI = monthlyIncome - availableForEMI - existingEMIs - otherExpenses;
+    const emiRatio = (availableForEMI / monthlyIncome) * 100;
+
+    // Update results
+    document.getElementById('maxPropertyPrice').textContent = Math.round(maxPropertyPrice).toLocaleString();
+    document.getElementById('maxEMI').textContent = Math.round(availableForEMI).toLocaleString();
+    document.getElementById('maxLoanAmount').textContent = Math.round(maxLoanAmount).toLocaleString();
+    document.getElementById('incomeAfterEMI').textContent = Math.round(incomeAfterEMI).toLocaleString();
+    document.getElementById('emiRatio').textContent = emiRatio.toFixed(1);
+
+    // Update progress bar and assessment
+    const progressBar = document.getElementById('affordabilityBar');
+    const assessmentText = document.getElementById('affordabilityText');
+    
+    progressBar.style.width = Math.min(emiRatio * 2, 100) + '%';
+    
+    if (emiRatio <= 25) {
+        assessmentText.textContent = 'Excellent - Very comfortable affordability';
+        progressBar.className = 'progress-bar bg-success';
+    } else if (emiRatio <= 30) {
+        assessmentText.textContent = 'Good - Comfortable affordability';
+        progressBar.className = 'progress-bar bg-info';
+    } else if (emiRatio <= 35) {
+        assessmentText.textContent = 'Fair - Manageable but tight';
+        progressBar.className = 'progress-bar bg-warning';
+    } else {
+        assessmentText.textContent = 'Risky - High debt burden';
+        progressBar.className = 'progress-bar bg-danger';
+    }
+
+    // Show results, hide placeholder
+    document.getElementById('affordabilityResult').style.display = 'block';
+    document.getElementById('affordabilityPlaceholder').style.display = 'none';
+
+    // Update chart
+    updateAffordabilityChart(monthlyIncome, availableForEMI, existingEMIs, otherExpenses);
+}
+
+function updateAffordabilityChart(income, newEMI, existingEMIs, expenses) {
+    const ctx = document.getElementById('affordabilityChart');
+    
+    if (window.affordabilityChartInstance) {
+        window.affordabilityChartInstance.destroy();
+    }
+
+    window.affordabilityChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Monthly Income', 'New Home EMI', 'Existing EMIs', 'Other Expenses', 'Remaining Income'],
+            datasets: [{
+                label: 'Amount (₹)',
+                data: [income, newEMI, existingEMIs, expenses, income - newEMI - existingEMIs - expenses],
+                backgroundColor: ['#28a745', '#ffc107', '#dc3545', '#6c757d', '#17a2b8']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'Monthly Income vs Expenses Breakdown'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ₹' + Math.round(context.raw).toLocaleString();
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

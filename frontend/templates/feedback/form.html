@@ -1,0 +1,166 @@
+{% extends "layout.html" %}
+
+{% block title %}Feedback - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="text-center">
+                <h1 class="display-4 fw-bold text-primary mb-3">We Value Your Feedback</h1>
+                <p class="lead text-muted">Help us improve UrbanEstate AI by sharing your experience and suggestions.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form method="POST" id="feedbackForm">
+                        <!-- Name -->
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Your Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                            <div class="form-text">Please enter your full name.</div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                            <div class="form-text">We'll use this to follow up if needed.</div>
+                        </div>
+
+                        <!-- Rating -->
+                        <div class="mb-3">
+                            <label for="rating" class="form-label">Overall Rating *</label>
+                            <select class="form-select" id="rating" name="rating" required>
+                                <option value="">Select a rating</option>
+                                <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                                <option value="4">⭐⭐⭐⭐ Very Good</option>
+                                <option value="3">⭐⭐⭐ Good</option>
+                                <option value="2">⭐⭐ Fair</option>
+                                <option value="1">⭐ Poor</option>
+                            </select>
+                            <div class="form-text">How would you rate your overall experience?</div>
+                        </div>
+
+                        <!-- Message -->
+                        <div class="mb-4">
+                            <label for="message" class="form-label">Your Feedback *</label>
+                            <textarea class="form-control" id="message" name="message" rows="5" required placeholder="Tell us about your experience, suggestions, or any issues you encountered..."></textarea>
+                            <div class="form-text">Please be as detailed as possible to help us improve.</div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Feedback
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-info-circle text-primary me-2"></i>Why Your Feedback Matters
+                    </h5>
+                    <p class="card-text">
+                        Your feedback helps us understand what's working well and what needs improvement. 
+                        We read every submission and use your insights to enhance our platform, 
+                        add new features, and provide better service to all users.
+                    </p>
+                    <div class="row text-center mt-3">
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-bug fa-2x text-warning mb-2"></i>
+                            <h6>Fix Issues</h6>
+                            <small class="text-muted">Report bugs and problems</small>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-lightbulb fa-2x text-info mb-2"></i>
+                            <h6>New Features</h6>
+                            <small class="text-muted">Suggest improvements</small>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-star fa-2x text-success mb-2"></i>
+                            <h6>Rate Experience</h6>
+                            <small class="text-muted">Share your satisfaction</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('feedbackForm');
+    
+    form.addEventListener('submit', function(e) {
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const rating = document.getElementById('rating').value;
+        const message = document.getElementById('message').value.trim();
+        
+        // Client-side validation
+        if (!name || !email || !rating || !message) {
+            e.preventDefault();
+            alert('Please fill in all required fields.');
+            return;
+        }
+        
+        if (message.length < 10) {
+            e.preventDefault();
+            alert('Please provide more detailed feedback (at least 10 characters).');
+            return;
+        }
+        
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            e.preventDefault();
+            alert('Please enter a valid email address.');
+            return;
+        }
+    });
+});
+</script>
+
+<style>
+.card {
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.btn-lg {
+    padding: 0.75rem 2rem;
+    font-weight: 600;
+}
+
+.form-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.fa-2x {
+    font-size: 2rem;
+}
+
+.card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+</style>
+{% endblock %}

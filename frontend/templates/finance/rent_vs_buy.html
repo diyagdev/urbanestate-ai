@@ -1,0 +1,396 @@
+{% extends "layout.html" %}
+
+{% block title %}Rent vs Buy Calculator - Finance Advisor - UrbanEstate AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/finance">Finance Advisor</a></li>
+                    <li class="breadcrumb-item active">Rent vs Buy</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Rent vs Buy Calculator</h1>
+                <span class="badge bg-primary">Decision Analysis</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Rent vs Buy Calculator Form -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-balance-scale"></i> Compare Rent vs Buy
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="rentVsBuyCalculator">
+                        <div class="mb-3">
+                            <label for="propertyPrice" class="form-label">Property Price (₹)</label>
+                            <input type="number" class="form-control" id="propertyPrice" 
+                                   placeholder="5000000" min="100000" step="100000">
+                        </div>
+                        <div class="mb-3">
+                            <label for="monthlyRent" class="form-label">Monthly Rent (₹)</label>
+                            <input type="number" class="form-control" id="monthlyRent" 
+                                   placeholder="20000" min="0" step="1000">
+                        </div>
+                        <div class="mb-3">
+                            <label for="downPayment" class="form-label">Down Payment (₹)</label>
+                            <input type="number" class="form-control" id="downPayment" 
+                                   placeholder="1000000" min="0" step="100000">
+                        </div>
+                        <div class="mb-3">
+                            <label for="interestRate" class="form-label">Home Loan Interest Rate (%)</label>
+                            <input type="number" class="form-control" id="interestRate" 
+                                   placeholder="8.5" min="1" max="20" step="0.1">
+                        </div>
+                        <div class="mb-3">
+                            <label for="loanTenure" class="form-label">Loan Tenure (Years)</label>
+                            <input type="number" class="form-control" id="loanTenure" 
+                                   placeholder="20" min="1" max="30">
+                        </div>
+                        <div class="mb-3">
+                            <label for="investmentYears" class="form-label">Investment Period (Years)</label>
+                            <input type="number" class="form-control" id="investmentYears" 
+                                   placeholder="5" min="1" max="20">
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-primary" onclick="calculateRentVsBuy()">
+                                <i class="fas fa-balance-scale"></i> Compare Options
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rent vs Buy Results -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-balance-scale"></i> Comparison Results
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="rentVsBuyResult" style="display: none;">
+                        <div class="alert alert-primary">
+                            <h6 class="alert-heading">Recommendation</h6>
+                            <div class="h4" id="recommendation">-</div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <h6 class="text-primary">Buying Option</h6>
+                                <div class="mb-2">
+                                    <small class="text-muted">Monthly EMI</small>
+                                    <div>₹<span id="monthlyEMI">0</span></div>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-muted">Total Cost</small>
+                                    <div class="h6">₹<span id="totalBuyingCost">0</span></div>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-muted">Property Value After <span id="yearsDisplay">0</span> Years</small>
+                                    <div class="h6 text-success">₹<span id="futurePropertyValue">0</span></div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <h6 class="text-info">Renting Option</h6>
+                                <div class="mb-2">
+                                    <small class="text-muted">Monthly Rent</small>
+                                    <div>₹<span id="monthlyRentDisplay">0</span></div>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-muted">Total Rent Paid</small>
+                                    <div class="h6">₹<span id="totalRentPaid">0</span></div>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-muted">Investment Returns</small>
+                                    <div class="h6 text-success">₹<span id="investmentReturns">0</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">Net Financial Impact</h6>
+                            <div class="h5" id="netImpact">-</div>
+                        </div>
+                    </div>
+                    <div id="rentVsBuyPlaceholder" class="text-center text-muted">
+                        <i class="fas fa-balance-scale fa-3x mb-3"></i>
+                        <p>Enter property and rental details to compare options</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rent vs Buy Chart -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar"></i> Cost Comparison Chart
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="comparisonChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculateRentVsBuy() {
+    const propertyPrice = parseFloat(document.getElementById('propertyPrice').value) || 0;
+    const monthlyRent = parseFloat(document.getElementById('monthlyRent').value) || 0;
+    const downPayment = parseFloat(document.getElementById('downPayment').value) || 0;
+    const interestRate = parseFloat(document.getElementById('interestRate').value) || 8.5;
+    const loanTenure = parseFloat(document.getElementById('loanTenure').value) || 20;
+    const years = parseFloat(document.getElementById('investmentYears').value) || 5;
+
+    if (propertyPrice <= 0 || monthlyRent <= 0) {
+        alert('Please enter valid property and rental details');
+        return;
+    }
+
+    // Calculate buying costs
+    const loanAmount = propertyPrice - downPayment;
+    const monthlyRate = interestRate / 12 / 100;
+    const totalMonths = loanTenure * 12;
+    
+    const emi = (loanAmount * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / 
+                (Math.pow(1 + monthlyRate, totalMonths) - 1);
+    
+    const totalEmiPaid = emi * Math.min(years * 12, totalMonths);
+    const totalBuyingCost = downPayment + totalEmiPaid;
+    
+    // Calculate property appreciation (assuming 6% annual growth)
+    const appreciationRate = 0.06;
+    const futurePropertyValue = propertyPrice * Math.pow(1 + appreciationRate, years);
+    
+    // Calculate renting costs
+    const totalRentPaid = monthlyRent * 12 * years;
+    
+    // Calculate investment returns (down payment + saved EMI vs rent difference)
+    const monthlyInvestment = Math.max(0, (emi - monthlyRent));
+    const totalInvestment = downPayment + (monthlyInvestment * 12 * years);
+    const investmentReturns = totalInvestment * Math.pow(1 + 0.08, years); // 8% investment return
+    
+    // Calculate net impact
+    const buyingNetPosition = futurePropertyValue - totalBuyingCost;
+    const rentingNetPosition = investmentReturns - totalRentPaid;
+    const netImpact = buyingNetPosition - rentingNetPosition;
+    
+    // Update results
+    document.getElementById('monthlyEMI').textContent = Math.round(emi).toLocaleString();
+    document.getElementById('totalBuyingCost').textContent = Math.round(totalBuyingCost).toLocaleString();
+    document.getElementById('futurePropertyValue').textContent = Math.round(futurePropertyValue).toLocaleString();
+    document.getElementById('monthlyRentDisplay').textContent = monthlyRent.toLocaleString();
+    document.getElementById('totalRentPaid').textContent = Math.round(totalRentPaid).toLocaleString();
+    document.getElementById('investmentReturns').textContent = Math.round(investmentReturns).toLocaleString();
+    document.getElementById('yearsDisplay').textContent = years;
+    
+    // Update recommendation
+    const recommendationElement = document.getElementById('recommendation');
+    const netImpactElement = document.getElementById('netImpact');
+    
+    if (netImpact > 0) {
+        recommendationElement.innerHTML = '<span class="text-success">Buy is Better</span><br><small>Buying will save you ₹' + Math.round(Math.abs(netImpact)).toLocaleString() + '</small>';
+        netImpactElement.innerHTML = '<span class="text-success">Buying is better by ₹' + Math.round(Math.abs(netImpact)).toLocaleString() + '</span>';
+    } else {
+        recommendationElement.innerHTML = '<span class="text-info">Rent is Better</span><br><small>Renting will save you ₹' + Math.round(Math.abs(netImpact)).toLocaleString() + '</small>';
+        netImpactElement.innerHTML = '<span class="text-info">Renting is better by ₹' + Math.round(Math.abs(netImpact)).toLocaleString() + '</span>';
+    }
+    
+    // Show results, hide placeholder
+    document.getElementById('rentVsBuyResult').style.display = 'block';
+    document.getElementById('rentVsBuyPlaceholder').style.display = 'none';
+    
+    // Update chart
+    updateComparisonChart(totalBuyingCost, totalRentPaid, futurePropertyValue, investmentReturns);
+}
+
+function updateComparisonChart(buyingCost, rentCost, propertyValue, returns) {
+    const ctx = document.getElementById('comparisonChart');
+    
+    if (window.comparisonChartInstance) {
+        window.comparisonChartInstance.destroy();
+    }
+
+    window.comparisonChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Buying Option', 'Renting Option'],
+            datasets: [
+                {
+                    label: 'Total Cost',
+                    data: [buyingCost, rentCost],
+                    backgroundColor: ['#dc3545', '#fd7e14']
+                },
+                {
+                    label: 'Future Value/Returns',
+                    data: [propertyValue, returns],
+                    backgroundColor: ['#28a745', '#17a2b8']
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top'
+                },
+                title: {
+                    display: true,
+                    text: 'Cost vs Value Comparison'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ₹' + Math.round(context.raw).toLocaleString();
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+
+{% if result %}
+
+<div class="card p-3 mt-4">
+
+<h5>Results</h5>
+
+<p>Monthly EMI: ₹{{ result.emi }}</p>
+<p>Annual Buying Cost: ₹{{ result.buy_cost }}</p>
+<p>Annual Rent Cost: ₹{{ result.rent_cost }}</p>
+
+<h5>{{ result.recommendation }}</h5>
+
+</div>
+
+<div class="row mt-4">
+
+<div class="col-md-6">
+<canvas id="costComparisonChart"></canvas>
+</div>
+
+<div class="col-md-6">
+<canvas id="propertyGrowthChart"></canvas>
+</div>
+
+</div>
+
+<div class="row mt-4">
+
+<div class="col-md-6">
+<canvas id="financialImpactChart"></canvas>
+</div>
+
+</div>
+
+<script>
+// Data from backend
+const chartData = {
+    buyCost: {{ result.buy_cost|default(0) }},
+    rentCost: {{ result.rent_cost|default(0) }},
+    propertyFuture: {{ result.future_value|default(0) }},
+    propertyCurrent: {{ result.price|default(0) }}
+};
+
+// Cost Comparison Chart
+new Chart(document.getElementById("costComparisonChart"), {
+    type: "bar",
+    data: {
+        labels: ["Buying Cost", "Rent Cost"],
+        datasets: [{
+            label: "Cost Comparison",
+            data: [chartData.buyCost, chartData.rentCost],
+            backgroundColor: ["#2ecc71", "#e74c3c"]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            title: {
+                display: true,
+                text: 'Annual Cost Comparison'
+            }
+        }
+    }
+});
+
+// Property Growth Chart
+new Chart(document.getElementById("propertyGrowthChart"), {
+    type: "line",
+    data: {
+        labels: ["Today", "Future Value"],
+        datasets: [{
+            label: "Property Value",
+            data: [chartData.propertyCurrent, chartData.propertyFuture],
+            borderColor: "#3498db",
+            fill: false,
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            title: {
+                display: true,
+                text: 'Property Value Growth'
+            }
+        }
+    }
+});
+
+// Financial Impact Chart
+new Chart(document.getElementById("financialImpactChart"), {
+    type: "pie",
+    data: {
+        labels: ["Buying Advantage", "Rent Cost"],
+        datasets: [{
+            data: [Math.abs(chartData.buyCost - chartData.rentCost), chartData.rentCost],
+            backgroundColor: ["#27ae60", "#f39c12"]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            title: {
+                display: true,
+                text: 'Financial Impact Analysis'
+            }
+        }
+    }
+});
+</script>
+
+{% endif %}
+
+</div>
+
+{% endblock %}
